@@ -3,51 +3,34 @@
 El sitio está en `public/`. El público solo ve; el administrador entra con el botón
 «Acceso administrador» (al final de la página) y sus cambios le llegan a todos.
 
-## 1. Firebase (usuarios y marcadores)
+## Direcciones y cuentas
 
-En https://console.firebase.google.com:
+| Qué | Dónde |
+|---|---|
+| Sitio | https://comunalesvoleibol.torneosindesa.com |
+| Código | https://github.com/camilo-negocios/comunales-voleibol-web |
+| Hosting | Netlify, proyecto `comunalesvoleibol` (equipo Total Sport Colombia) |
+| Usuarios y marcadores | Firebase, proyecto `comunales-voleibol-sabaneta` |
+| Dominio | GoDaddy, `torneosindesa.com`: CNAME `comunalesvoleibol` → `comunalesvoleibol.netlify.app` |
 
-1. **Crear proyecto** (sin Google Analytics).
-2. **Configuración del proyecto → Tus apps → Web (`</>`)**. Copia `apiKey`, `authDomain`,
-   `projectId` y `appId` en `public/firebase-config.js`.
-3. **Firestore Database → Crear base de datos**, modo producción, región `us-east1`.
-4. **Firestore → Reglas**: pega todo el contenido de `firestore.rules` y publica.
-5. **Authentication → Método de acceso → Correo/contraseña**: activar.
-6. **Authentication → Usuarios → Agregar usuario**: el correo y la contraseña del
-   administrador. Copia su **UID**.
-7. **Firestore → Iniciar colección** `admins`. ID del documento = el UID copiado;
-   agrega un campo `correo` (texto).
-8. **Authentication → Configuración → Acciones del usuario**: desactiva el registro
-   de usuarios nuevos.
+## Cambiar marcadores
 
-Para otro administrador, repite los pasos 6 y 7.
+Desde la web: «Acceso administrador» (al final de la página). No hay que volver a publicar.
 
-## 2. Netlify
+## Agregar otro administrador
 
-Desde esta carpeta, en la terminal:
-
-    npx netlify-cli login
-    npx netlify-cli deploy --prod --dir=public
-
-La primera vez pregunta si quieres crear un sitio: elige crearlo.
-
-## 3. Subdominio
-
-1. En Netlify: **Domain management → Add a domain** y escribe el subdominio completo.
-2. En el proveedor de DNS del dominio crea este registro:
-
-   | Tipo  | Nombre                | Valor                   |
-   |-------|-----------------------|-------------------------|
-   | CNAME | `comunalesvoleibol`   | `TU-SITIO.netlify.app`  |
-
-   Cambia `TU-SITIO` por el nombre que te dio Netlify. Si el DNS está en Cloudflare,
-   deja el registro en «Solo DNS» (nube gris). Si Netlify pide además un registro TXT
-   de verificación, créalo tal como lo muestra.
-3. Espera a que Netlify active el certificado HTTPS (de minutos a unas horas).
+1. Firebase → Authentication → Usuarios → Agregar usuario. Copia su UID.
+2. Firebase → Firestore → colección `admins` → Agregar documento con ese UID como ID
+   y un campo `correo`.
 
 ## Volver a publicar
 
-    npx netlify-cli deploy --prod --dir=public
+Solo si cambias el diseño, el calendario o los equipos (`public/index.html`).
+Netlify publica solo cada vez que se sube a GitHub:
 
-Los marcadores se cambian desde la web, sin volver a publicar. Solo hace falta
-publicar si cambias el diseño, el calendario o los equipos en `public/index.html`.
+    git add -A
+    git commit -m "Describe el cambio"
+    git push
+
+Las reglas de la base de datos no se publican así: si cambia `firestore.rules`,
+pégalo en Firebase → Firestore → Reglas → Publicar.
