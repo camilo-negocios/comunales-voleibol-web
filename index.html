@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voleibol Juegos Comunales Sabaneta</title>
+<meta name="description" content="Voleibol mixto de los Juegos Comunales de Sabaneta 2026: posiciones, resultados, desempates y fase final.">
+<meta property="og:title" content="Voleibol Juegos Comunales Sabaneta">
+<meta property="og:description" content="Posiciones, resultados fecha a fecha, desempates y semifinales del voleibol mixto.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0F1F3D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230F1F3D'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23F2B705' stroke-width='5'/%3E%3Cpath d='M14 32h36M32 14c8 6 8 30 0 36' fill='none' stroke='%23F2B705' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Plan: marcador deportivo. Azul tinta + naranja de cancha, grupo A = azul verdoso, grupo B = naranja.
+   Layout: franja de encabezado, pestañas fijas, tarjetas por grupo. */
+:root{
+  --bg:#EDF1F6; --surface:#FFFFFF; --surface2:#F4F7FB; --ink:#0F1F3D; --muted:#586A88; --line:#D6DEEA;
+  --a:#0B7285; --a-soft:#DCEFF3; --b:#C2410C; --b-soft:#FBE7DC; --gold:#F2B705; --gold-soft:#FFF4CC;
+  --good:#12804A; --good-soft:#DDF3E7; --warn:#A45A06; --warn-soft:#FDEFD2; --bad:#B42318; --bad-soft:#FBE3E0;
+  --head:#0F1F3D; --head-ink:#F3F6FB;
+  --display:'Barlow Condensed','Arial Narrow',Arial,sans-serif; --body:'Barlow',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0A1325; --surface:#111D36; --surface2:#16264A; --ink:#E9EFFA; --muted:#9AABC9; --line:#25375C;
+    --a:#52C7DA; --a-soft:#12363F; --b:#FF9B63; --b-soft:#3A2417; --gold:#FFC933; --gold-soft:#3A3010;
+    --good:#4ADE80; --good-soft:#123824; --warn:#F6B04A; --warn-soft:#3B2B10; --bad:#FF8A80; --bad-soft:#40181A;
+    --head:#0D1830; --head-ink:#F3F6FB; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+    --bg:#0A1325; --surface:#111D36; --surface2:#16264A; --ink:#E9EFFA; --muted:#9AABC9; --line:#25375C;
+    --a:#52C7DA; --a-soft:#12363F; --b:#FF9B63; --b-soft:#3A2417; --gold:#FFC933; --gold-soft:#3A3010;
+    --good:#4ADE80; --good-soft:#123824; --warn:#F6B04A; --warn-soft:#3B2B10; --bad:#FF8A80; --bad-soft:#40181A;
+    --head:#0D1830; --head-ink:#F3F6FB; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body)}
+h1,h2,h3,h4{font-family:var(--display);font-weight:700;margin:0;text-wrap:balance;letter-spacing:.01em}
+p{margin:0}
+a{color:var(--a)}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.num,.mono{font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:var(--head);color:var(--head-ink);padding:22px 16px 18px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,transparent 0 calc(50% - 1px),rgba(255,255,255,.09) calc(50% - 1px) calc(50% + 1px),transparent calc(50% + 1px)),
+  repeating-linear-gradient(0deg,transparent 0 11px,rgba(255,255,255,.035) 11px 12px);pointer-events:none}
+.hero-in{max-width:1180px;margin:0 auto;position:relative;display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
+.hero h1{font-size:clamp(30px,5.4vw,50px);line-height:1;text-transform:uppercase}
+.hero .sub{margin-top:8px;color:#B9C6DD;max-width:60ch;font-size:15px}
+.kick{font:600 13px var(--display);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.progress{min-width:210px}
+.progress b{font:700 34px/1 var(--display)}
+.progress span{color:#B9C6DD;font-size:14px}
+.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.tabs{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.tabs-in{max-width:1180px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:0 8px;scrollbar-width:thin}
+.tab{appearance:none;background:none;border:0;border-bottom:3px solid transparent;padding:13px 14px 10px;font:600 17px var(--display);letter-spacing:.03em;text-transform:uppercase;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold)}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 56px}
+.panel[hidden]{display:none}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media (min-width:980px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.pad{padding:16px}
+.mut{color:var(--muted)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{appearance:none;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600;font-size:14px}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.btn.sm{padding:4px 9px;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.chip.good{background:var(--good-soft);color:var(--good)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.mute{background:var(--surface2);color:var(--muted);border-color:var(--line)}
+.chip.gold{background:var(--gold-soft);color:var(--ink)}
+.mono-id{display:inline-grid;place-items:center;min-width:34px;height:22px;border-radius:5px;font:700 12px var(--display);letter-spacing:.05em;color:#fff}
+.gA .mono-id,.mono-id.gA{background:var(--a)} .gB .mono-id,.mono-id.gB{background:var(--b)}
+:root[data-theme="dark"] .mono-id{color:#0A1325}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mono-id{color:#0A1325}}
+</style>
+<header class="hero">
+  <div class="hero-in">
+    <div>
+      <div class="kick">Juegos Deportivos y Recreativos Comunales · Sabaneta 2026</div>
+      <h1>Voleibol mixto</h1>
+      <p class="sub">Dos grupos de cinco equipos, todos contra todos. Los dos primeros de cada grupo pasan a semifinales: 1.º A contra 2.º B y 1.º B contra 2.º A.</p>
+    </div>
+    <div class="progress" id="progress"></div>
+  </div>
+</header>
+<nav class="tabs" aria-label="Secciones">
+  <div class="tabs-in" role="tablist">
+    <button class="tab" role="tab" data-tab="posiciones" aria-selected="true">Posiciones</button>
+    <button class="tab" role="tab" data-tab="resultados" aria-selected="false">Resultados</button>
+    <button class="tab" role="tab" data-tab="desempates" aria-selected="false">Desempates</button>
+    <button class="tab" role="tab" data-tab="fase-final" aria-selected="false">Fase final</button>
+    <button class="tab" role="tab" data-tab="reglamento" aria-selected="false">Reglamento</button>
+  </div>
+</nav>
+<main class="wrap">
+  <section class="panel" id="p-posiciones"></section>
+  <section class="panel" id="p-resultados" hidden></section>
+  <section class="panel" id="p-desempates" hidden></section>
+  <section class="panel" id="p-fase-final" hidden></section>
+  <section class="panel" id="p-reglamento" hidden></section>
+</main>
+
+<style>
+.strip{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:16px}
+@media (min-width:760px){.strip{grid-template-columns:1fr 1fr 1fr}}
+.tile{padding:14px 16px;border-left:5px solid var(--gold)}
+.tile .lab{font:600 13px var(--display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tile .big{font:700 26px/1.15 var(--display);margin-top:2px}
+.tile .small{font-size:14px;color:var(--muted);margin-top:4px}
+.review{margin-bottom:16px;border-color:var(--warn);background:var(--warn-soft)}
+.review summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;gap:10px;align-items:center}
+.review summary::-webkit-details-marker{display:none}
+.review summary::before{content:"▸";transition:transform .15s}
+.review[open] summary::before{transform:rotate(90deg)}
+.review ul{margin:0;padding:0 18px 14px 34px;display:grid;gap:8px}
+.gcard header{padding:14px 16px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid var(--line)}
+.gcard.gA header{border-top:5px solid var(--a);border-radius:10px 10px 0 0}
+.gcard.gB header{border-top:5px solid var(--b);border-radius:10px 10px 0 0}
+.gcard h2{font-size:28px;text-transform:uppercase}
+.gcard.gA h2{color:var(--a)} .gcard.gB h2{color:var(--b)}
+.tw{overflow-x:auto}
+table.st{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+.st th{font:600 13px var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:center;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.st td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+.st th:nth-child(2),.st td:nth-child(2){text-align:left;position:sticky;left:0;background:var(--surface);z-index:1}
+.st tr.q td{background:var(--gold-soft)}
+.st tbody tr{cursor:pointer}
+.st tbody tr:hover td{background:var(--surface2)}
+.st td.pts{font:700 20px var(--display)}
+.pos{font:700 20px var(--display)}
+.tname{display:flex;gap:8px;align-items:center;font-weight:600}
+.tname small{font-weight:500;color:var(--muted)}
+.gnote{padding:12px 16px;border-top:1px solid var(--line);display:grid;gap:8px;font-size:14.5px}
+.tie{background:var(--surface2);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.pp{display:flex;flex-wrap:wrap;gap:6px}
+.legend{font-size:13px;color:var(--muted);padding:10px 16px 14px;border-top:1px solid var(--line)}
+</style>
+<style>
+.filters{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{appearance:none;border:0;background:none;padding:7px 13px;cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.sel{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:7px 10px;font-size:14px}
+.dates{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.dchip{appearance:none;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;cursor:pointer;text-align:center;line-height:1.1}
+.dchip b{display:block;font:700 19px var(--display)} .dchip span{font-size:12px;color:var(--muted);text-transform:uppercase}
+.dchip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)} .dchip[aria-pressed="true"] span{color:inherit;opacity:.8}
+.day{margin-bottom:22px}
+.day h3{font-size:22px;text-transform:uppercase;margin-bottom:8px;display:flex;gap:10px;align-items:baseline}
+.day h3 small{font:500 14px var(--body);color:var(--muted);text-transform:none}
+.mlist{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:900px){.mlist{grid-template-columns:1fr 1fr}}
+.mc{padding:12px 14px;border-left:5px solid var(--line)}
+.mc.gA{border-left-color:var(--a)} .mc.gB{border-left-color:var(--b)}
+.mc-meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:var(--muted);margin-bottom:8px}
+.mc-main{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.mc-t{font-weight:600;line-height:1.2}
+.mc-t.r{text-align:right}
+.mc-t.win{font-weight:700}
+.mc-t small{display:block;font-weight:500;color:var(--muted);font-size:12.5px}
+.score{font:700 32px/1 var(--display);display:flex;gap:7px;align-items:center}
+.score .lo{color:var(--muted)}
+.mc-sets{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.setp{font:600 14px var(--display);background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;letter-spacing:.03em}
+.setp.bad{border-color:var(--warn);color:var(--warn)}
+.mc-foot{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:13px}
+.mc-note{margin-top:8px;font-size:13px;color:var(--muted)}
+.mc.pend{border-style:dashed;border-left-style:solid}
+.editor{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface2);display:grid;gap:10px}
+.editor table{border-collapse:collapse;width:100%}
+.editor td,.editor th{padding:3px 4px;text-align:center;font-size:13px}
+.editor th:first-child,.editor td:first-child{text-align:left}
+.editor input[type=number]{width:62px;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--surface);text-align:center}
+.prev{font-size:14px}
+</style>
+<style>
+.two{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:800px){.two{grid-template-columns:1fr 1fr}}
+ol.crit{margin:8px 0 0;padding-left:22px;display:grid;gap:4px}
+.cl{margin-top:12px}
+.cl h4{font-size:20px;margin-bottom:6px}
+table.cmp{border-collapse:collapse;width:100%;min-width:520px;font-size:14.5px}
+.cmp th{font:600 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px;border-bottom:1px solid var(--line);text-align:center}
+.cmp td{padding:7px 6px;text-align:center;border-bottom:1px solid var(--line)}
+.cmp th:first-child,.cmp td:first-child{text-align:left}
+.cmp td.dec{background:var(--gold-soft);font-weight:700}
+.stp{display:inline-flex;align-items:center;gap:2px}
+.stp button{width:26px;height:26px;border:1px solid var(--line);background:var(--surface);border-radius:6px;cursor:pointer;font-weight:700;line-height:1}
+.stp output{min-width:22px;text-align:center;font-weight:600}
+.bracket{display:grid;gap:18px;grid-template-columns:1fr}
+@media (min-width:900px){.bracket{grid-template-columns:1fr 60px 1fr;align-items:center}}
+.rd h3{font-size:20px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.tie2{padding:12px 14px;margin-bottom:12px}
+.slot{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.slot:last-of-type{border-bottom:0}
+.seed{font:700 13px var(--display);letter-spacing:.06em;color:var(--muted);min-width:42px}
+.slot.w{font-weight:700}
+.slot.l{color:var(--muted)}
+.slot .sc{font:700 26px var(--display)}
+.arrow{display:none}
+@media (min-width:900px){.arrow{display:grid;place-items:center;color:var(--muted);font:700 28px var(--display)}}
+.champ{padding:18px;text-align:center;background:var(--gold-soft);border-color:var(--gold);margin-top:6px}
+.champ b{font:700 34px var(--display);text-transform:uppercase}
+details.rg{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:10px}
+details.rg summary{padding:13px 16px;cursor:pointer;font:700 20px var(--display);text-transform:uppercase;letter-spacing:.02em}
+details.rg .in{padding:0 16px 16px;display:grid;gap:10px}
+details.rg ul,details.rg ol{margin:0;padding-left:20px;display:grid;gap:5px}
+table.rt{border-collapse:collapse;width:100%;font-size:15px}
+.rt th,.rt td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}
+.rt th{font:600 13px var(--display);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.rt td:last-child{font:700 18px var(--display)}
+.modal{position:fixed;inset:0;background:rgba(5,12,28,.62);z-index:50;display:grid;place-items:center;padding:14px}
+.modal[hidden]{display:none}
+.sheet{background:var(--surface);color:var(--ink);border-radius:12px;max-width:560px;width:100%;max-height:88vh;overflow:auto;border:1px solid var(--line)}
+.sheet header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface)}
+.sheet h3{font-size:26px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:14px 16px}
+.kv div{background:var(--surface2);border-radius:8px;padding:8px 10px}
+.kv b{display:block;font:700 22px var(--display)} .kv span{font-size:12.5px;color:var(--muted)}
+.hl{display:grid;gap:8px;padding:0 16px 16px}
+.hl .it{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.hl .res{font:700 18px var(--display)}
+.foot{margin-top:28px;font-size:13px;color:var(--muted);max-width:90ch}
+</style>
+
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt"><div class="sheet" id="sheet"></div></div>
+
+<script>
+/* ===== MOTOR: datos oficiales leídos de las planillas + reglas del reglamento ===== */
+const TEAMS = {
+  PDS: { n: 'Prados de Sabaneta', s: 'Prados de Sabaneta', g: 'A' },
+  HOL: { n: 'Holanda', s: 'Holanda', g: 'A' },
+  SJQ: { n: 'San Joaquín', s: 'San Joaquín', g: 'A' },
+  PDA: { n: 'Pan de Azúcar', s: 'Pan de Azúcar', g: 'A' },
+  STA: { n: 'Santa Ana', s: 'Santa Ana', g: 'A' },
+  NSC: { n: 'Nuestra Señora del Carmen', s: 'N. S. del Carmen', g: 'B' },
+  PDM: { n: 'Playas de María', s: 'Playas de María', g: 'B' },
+  SJS: { n: 'San José', s: 'San José', g: 'B' },
+  PPC: { n: 'Playas Placer', s: 'Playas Placer', g: 'B' },
+  RNJ: { n: 'Restrepo Naranjo', s: 'Restrepo Naranjo', g: 'B' }
+};
+const GROUPS = { A: ['PDS', 'HOL', 'SJQ', 'PDA', 'STA'], B: ['NSC', 'PDM', 'SJS', 'PPC', 'RNJ'] };
+
+/* sets: puntos [equipo1, equipo2] por set. wo: equipo que perdió por W.O. ('t1' | 't2'). sets:null = pendiente */
+const MATCHES = [
+  { id: 1, date: '2026-12-02', time: '18:00', g: 'A', t1: 'HOL', t2: 'STA', wo: 't2', sets: [[25, 0], [25, 0]], note: 'Santa Ana no se presentó (se declaró ausente a las 18:20).' },
+  { id: 2, date: '2026-12-02', time: '19:00', g: 'A', t1: 'SJQ', t2: 'PDA', sets: [[21, 25], [16, 25]] },
+  { id: 3, date: '2026-12-03', time: '18:00', g: 'B', t1: 'PDM', t2: 'RNJ', sets: [[25, 14], [25, 19]] },
+  { id: 4, date: '2026-12-03', time: '19:00', g: 'B', t1: 'PPC', t2: 'SJS', sets: [[13, 25], [22, 25]] },
+  { id: 5, date: '2026-12-05', time: '14:00', g: 'B', t1: 'NSC', t2: 'RNJ', sets: [[25, 19], [25, 27], [15, 13]] },
+  { id: 6, date: '2026-12-05', time: '15:00', g: 'B', t1: 'PDM', t2: 'SJS', sets: [[25, 6], [25, 9]] },
+  { id: 7, date: '2026-12-05', time: '16:00', g: 'A', t1: 'PDS', t2: 'STA', sets: [[25, 14], [25, 10]] },
+  { id: 8, date: '2026-12-05', time: '17:00', g: 'A', t1: 'HOL', t2: 'SJQ', sets: [[27, 25], [26, 24]] },
+  { id: 9, date: '2026-12-06', time: '14:00', g: 'A', t1: 'PDS', t2: 'PDA', sets: [[25, 15], [25, 14]] },
+  { id: 10, date: '2026-12-06', time: '15:00', g: 'A', t1: 'STA', t2: 'SJQ', wo: 't1', sets: [[0, 25], [0, 25]], note: 'Santa Ana no se presentó (se declaró ausente a las 15:15).' },
+  { id: 11, date: '2026-12-06', time: '16:00', g: 'B', t1: 'NSC', t2: 'PPC', wo: 't2', sets: [[25, 0], [25, 0]], note: 'Playas Placer no se presentó (se declaró ausente a las 16:15).' },
+  { id: 12, date: '2026-12-06', time: '17:00', g: 'B', t1: 'RNJ', t2: 'SJS', sets: [[25, 22], [25, 22]], protest: 'La planilla registra una protesta por tres jugadores de Restrepo Naranjo que no residirían en Sabaneta; se radica por revisión de la planilla de inscripción.' },
+  { id: 13, date: '2026-12-09', time: '18:00', g: 'A', t1: 'PDS', t2: 'SJQ', sets: [[25, 20], [25, 17]] },
+  { id: 14, date: '2026-12-09', time: '19:00', g: 'A', t1: 'PDA', t2: 'HOL', sets: [[21, 25], [15, 25]], protest: 'Holanda protesta que el jugador n.º 12 de Pan de Azúcar no es de Sabaneta (observaciones de la planilla).' },
+  { id: 15, date: '2026-12-10', time: '18:00', g: 'B', t1: 'SJS', t2: 'NSC', wo: 't2', sets: [[25, 0], [25, 0]], note: 'Nuestra Señora del Carmen no se presentó (se declaró ausente a las 18:25).' },
+  { id: 16, date: '2026-12-10', time: '19:00', g: 'B', t1: 'PDM', t2: 'PPC', wo: 't2', sets: [[25, 0], [25, 0]], note: 'Playas Placer no se presentó (se declaró ausente a las 19:00).' },
+  { id: 17, date: '2026-12-12', time: '14:00', g: 'A', t1: 'PDS', t2: 'HOL', sets: [[21, 25], [25, 18], [13, 15]] },
+  { id: 18, date: '2026-12-12', time: '15:00', g: 'A', t1: 'PDA', t2: 'STA', sets: [[17, 25], [21, 25]] },
+  { id: 19, date: '2026-12-12', time: '16:00', g: 'B', t1: 'PDM', t2: 'NSC', sets: [[18, 25], [29, 27], [16, 18]], protest: 'El partido se jugó bajo protesta por la residencia de jugadores de Nuestra Señora del Carmen; la planilla pide verificar direcciones.' },
+  { id: 20, date: '2026-12-12', time: null, g: 'B', t1: 'PPC', t2: 'RNJ', wo: 'both', sets: [[0, 0], [0, 0]], note: 'Ninguno de los dos equipos se presentó. Se cuenta como jugado: ambos pierden por W.O. (0 puntos, sin sets ni puntos a favor).' }
+];
+
+const CRIT = {
+  wins: 'Más partidos ganados',
+  fp: 'Juego limpio (menos puntos)',
+  setq: 'Cociente de sets',
+  ptsq: 'Cociente de puntos',
+  h2h: 'Ganador del encuentro entre sí',
+  draw: 'Sorteo'
+};
+const FP_PTS = { am: 10, ro: 20, ex: 60, de: 80, ag: 90 };
+
+function emptyState() { return { ov: {}, fp: {}, draw: {}, elim: false }; }
+
+function fpTotal(state, id) {
+  const f = state.fp[id]; if (!f) return 0;
+  return Object.keys(FP_PTS).reduce((s, k) => s + (f[k] || 0) * FP_PTS[k], 0);
+}
+
+/* Resultado de un partido (o null si está pendiente / incompleto) */
+function resultOf(m, ov) {
+  const o = ov || {};
+  let wo = o.wo !== undefined ? o.wo : (m.wo || null);
+  let sets = o.sets !== undefined ? o.sets : m.sets;
+  if (wo === 'both') return { s1: 0, s2: 0, p1: 0, p2: 0, pf1: 0, pf2: 0, winner: null, wo: 'both', sets: [] };
+  if (wo) sets = wo === 't1' ? [[0, 25], [0, 25]] : [[25, 0], [25, 0]];
+  if (!sets) return null;
+  let s1 = 0, s2 = 0, pf1 = 0, pf2 = 0; const used = [];
+  for (const st of sets) {
+    if (!st || st[0] === '' || st[1] === '' || st[0] == null || st[1] == null) break;
+    const a = +st[0], b = +st[1];
+    if (a === b) break;
+    used.push([a, b]); pf1 += a; pf2 += b;
+    if (a > b) s1++; else s2++;
+    if (s1 === 2 || s2 === 2) break;
+  }
+  if (s1 < 2 && s2 < 2) return null;
+  const winner = s1 > s2 ? 't1' : 't2';
+  let p1, p2;
+  if (wo) { p1 = winner === 't1' ? 3 : 0; p2 = winner === 't2' ? 3 : 0; }
+  else if (s1 === 2 && s2 === 0) { p1 = 3; p2 = 0; }
+  else if (s2 === 2 && s1 === 0) { p1 = 0; p2 = 3; }
+  else if (s1 === 2) { p1 = 2; p2 = 1; }
+  else { p1 = 1; p2 = 2; }
+  return { s1, s2, p1, p2, pf1, pf2, winner, wo, sets: used };
+}
+
+function qdiv(a, b) { return b === 0 ? (a === 0 ? 0 : Infinity) : a / b; }
+function qcmp(x, y) { return x < y ? -1 : x > y ? 1 : 0; }
+
+function computeStats(state) {
+  const S = {}, R = {};
+  for (const id of Object.keys(TEAMS)) S[id] = { id, g: TEAMS[id].g, pj: 0, pg: 0, pp: 0, pts: 0, sg: 0, sp: 0, pf: 0, pc: 0, wol: 0, fpts: fpTotal(state, id), played: [] };
+  for (const m of MATCHES) {
+    const r = resultOf(m, state.ov[m.id]); R[m.id] = r;
+    if (!r) continue;
+    const sides = [[m.t1, m.t2, r.s1, r.s2, r.p1, r.pf1, r.pf2, 't1'], [m.t2, m.t1, r.s2, r.s1, r.p2, r.pf2, r.pf1, 't2']];
+    for (const [me, op, sg, sp, pts, pf, pc, side] of sides) {
+      const t = S[me]; t.pj++; t.sg += sg; t.sp += sp; t.pf += pf; t.pc += pc; t.pts += pts;
+      const won = r.winner === side; if (won) t.pg++; else t.pp++;
+      if (r.wo && !won) t.wol++;
+      t.played.push({ id: m.id, op, won, pts });
+    }
+  }
+  for (const t of Object.values(S)) { t.setq = qdiv(t.sg, t.sp); t.ptsq = qdiv(t.pf, t.pc); }
+  return { S, R };
+}
+
+function h2h(a, b, R) {
+  for (const m of MATCHES) {
+    if ((m.t1 === a && m.t2 === b) || (m.t1 === b && m.t2 === a)) {
+      const r = R[m.id]; if (!r || !r.winner) return 0;
+      const aSide = m.t1 === a ? 't1' : 't2';
+      return r.winner === aSide ? 1 : -1;
+    }
+  }
+  return 0;
+}
+
+/* Compara a vs b por el Art. 8. <0 => a va primero. Devuelve [cmp, criterio] */
+function compareArt8(a, b, pair, R) {
+  const seq = pair ? ['wins', 'fp', 'setq', 'ptsq', 'h2h'] : ['wins', 'fp', 'setq', 'ptsq'];
+  for (const k of seq) {
+    let d = 0;
+    if (k === 'wins') d = b.pg - a.pg;
+    else if (k === 'fp') d = a.fpts - b.fpts;
+    else if (k === 'setq') d = qcmp(b.setq, a.setq);
+    else if (k === 'ptsq') d = qcmp(b.ptsq, a.ptsq);
+    else d = -h2h(a.id, b.id, R);
+    if (d !== 0) return [d, k];
+  }
+  return [0, null];
+}
+
+function rankIds(ids, S, R, state, startPos) {
+  const rows = ids.map(id => S[id]);
+  const byPts = {};
+  rows.forEach(r => { (byPts[r.pts] = byPts[r.pts] || []).push(r); });
+  const ptsKeys = Object.keys(byPts).map(Number).sort((a, b) => b - a);
+  const out = [], clusters = [];
+  let pos = startPos;
+  for (const p of ptsKeys) {
+    let cl = byPts[p].slice();
+    const pair = cl.length === 2;
+    if (cl.length > 1) cl.sort((a, b) => compareArt8(a, b, pair, R)[0]);
+    const decisions = [];
+    for (let i = 0; i < cl.length - 1; i++) {
+      const [d, k] = compareArt8(cl[i], cl[i + 1], pair, R);
+      decisions.push({ a: cl[i].id, b: cl[i + 1].id, by: d === 0 ? null : k });
+    }
+    // subgrupos iguales en todos los criterios -> sorteo
+    const unresolved = [];
+    let i = 0; const finalOrder = [];
+    while (i < cl.length) {
+      let j = i;
+      while (j + 1 < cl.length && decisions[j].by === null) j++;
+      const grp = cl.slice(i, j + 1);
+      if (grp.length > 1) {
+        const key = grp.map(x => x.id).sort().join('-');
+        const dr = state.draw[key];
+        if (dr && dr.length === grp.length && grp.every(x => dr.includes(x.id))) {
+          dr.forEach((id, idx) => { if (idx < dr.length - 1) { const di = decisions.findIndex(d => d.a === id && d.b === dr[idx + 1]); if (di >= 0) decisions[di].by = 'draw'; } });
+          finalOrder.push(...dr.map(id => S[id]));
+        } else { unresolved.push({ key, ids: grp.map(x => x.id), from: pos + i, to: pos + j }); finalOrder.push(...grp); }
+      } else finalOrder.push(grp[0]);
+      i = j + 1;
+    }
+    finalOrder.forEach((r, idx) => {
+      const u = unresolved.find(x => x.ids.includes(r.id));
+      out.push({ ...r, pos: pos + idx, posMin: u ? u.from : pos + idx, posMax: u ? u.to : pos + idx, tied: cl.length > 1 });
+    });
+    if (cl.length > 1) clusters.push({ pts: p, ids: finalOrder.map(x => x.id), decisions, unresolved, pair });
+    pos += cl.length;
+  }
+  return { out, clusters };
+}
+
+function rankGroup(g, state, stats) {
+  const { S, R } = stats;
+  const live = [], dead = [];
+  GROUPS[g].forEach(id => (state.elim && S[id].wol >= 2 ? dead : live).push(id));
+  const a = rankIds(live, S, R, state, 1);
+  const b = rankIds(dead, S, R, state, live.length + 1);
+  b.out.forEach(r => { r.elim = true; });
+  return { rows: a.out.concat(b.out), clusters: a.clusters.concat(b.clusters) };
+}
+
+/* Escenarios para partidos pendientes del grupo: posiciones mínima y máxima posibles */
+function variants(m) {
+  const t = (arr) => arr.map(s => [s[0], s[1]]);
+  const flip = (arr) => arr.map(s => [s[1], s[0]]);
+  const w20 = [[[25, 10], [25, 10]], [[25, 23], [25, 23]]];
+  const w21 = [[[25, 10], [10, 25], [15, 5]], [[25, 23], [23, 25], [15, 13]]];
+  const list = [];
+  w20.forEach(s => { list.push({ sets: t(s) }); list.push({ sets: flip(s) }); });
+  w21.forEach(s => { list.push({ sets: t(s) }); list.push({ sets: flip(s) }); });
+  list.push({ wo: 't1' }); list.push({ wo: 't2' });
+  return list;
+}
+function possiblePositions(g, state) {
+  const pend = MATCHES.filter(m => m.g === g && !resultOf(m, state.ov[m.id]));
+  const base = rankGroup(g, state, computeStats(state));
+  const res = {};
+  base.rows.forEach(r => { res[r.id] = { min: r.posMin, max: r.posMax }; });
+  if (!pend.length) return { pos: res, pending: [], limited: false };
+  if (pend.length > 3) return { pos: res, pending: pend, limited: true };
+  const combos = [[]];
+  let all = [[]];
+  for (const m of pend) { const vs = variants(m); all = all.flatMap(c => vs.map(v => c.concat([[m.id, v]]))); }
+  const lo = {}, hi = {};
+  for (const c of all) {
+    const st = { ...state, ov: { ...state.ov } };
+    c.forEach(([id, v]) => { st.ov[id] = v; });
+    const rk = rankGroup(g, st, computeStats(st));
+    rk.rows.forEach(r => { lo[r.id] = Math.min(lo[r.id] ?? 99, r.posMin); hi[r.id] = Math.max(hi[r.id] ?? 0, r.posMax); });
+  }
+  Object.keys(lo).forEach(id => { res[id] = { min: lo[id], max: hi[id] }; });
+  return { pos: res, pending: pend, limited: false };
+}
+
+function setValid(i, a, b) {
+  const w = Math.max(a, b), l = Math.min(a, b), tgt = i === 2 ? 15 : 25;
+  return (w === tgt && l <= tgt - 2) || (w > tgt && w - l === 2);
+}
+if (typeof module !== 'undefined') module.exports = { TEAMS, GROUPS, MATCHES, emptyState, computeStats, rankGroup, possiblePositions, resultOf, setValid };
+
+</script>
+<script>
+/* ===== INTERFAZ ===== */
+const KEY = 'vb-sabaneta-2026-v1';
+let state = emptyState();
+let ui = { tab: 'posiciones', g: 'T', team: '', date: '', editing: null };
+let finalSel = { s1: '', s2: '', f: '', t: '' };
+
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY); if (!raw) return;
+    const d = JSON.parse(raw);
+    state.ov = d.ov || {}; state.fp = d.fp || {}; state.draw = d.draw || {}; state.elim = !!d.elim;
+    finalSel = Object.assign(finalSel, d.final || {});
+  } catch (e) {}
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify({ ov: state.ov, fp: state.fp, draw: state.draw, elim: state.elim, final: finalSel })); } catch (e) {}
+}
+const $ = (s, r) => (r || document).querySelector(s);
+const DOW = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const MON = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function dparts(d) { const [y, m, dd] = d.split('-').map(Number); const dt = new Date(y, m - 1, dd); return { dow: DOW[dt.getDay()], d: dd, mon: MON[m - 1] }; }
+const fq = x => x === Infinity ? '∞' : x.toFixed(2).replace('.', ',');
+const ordn = n => n + '.º';
+function tm(id, long) { const t = TEAMS[id]; return `<span class="tname g${t.g}"><span class="mono-id">${id}</span><span>${long ? t.n : t.s}</span></span>`; }
+
+function compute() { const stats = computeStats(state); const rk = { A: rankGroup('A', state, stats), B: rankGroup('B', state, stats) }; const pp = { A: possiblePositions('A', state), B: possiblePositions('B', state) }; return { stats, rk, pp }; }
+let C;
+
+function status(g, id) {
+  const p = C.pp[g].pos[id]; if (!p) return ['mute', '—'];
+  if (p.max <= 2) return ['good', 'Clasificado'];
+  if (p.min > 2) return ['mute', 'Fuera de semis'];
+  return ['warn', 'En juego'];
+}
+function posRange(g, id) { const p = C.pp[g].pos[id]; return p.min === p.max ? ordn(p.min) : ordn(p.min) + '–' + ordn(p.max); }
+
+/* ---------- Encabezado ---------- */
+function renderProgress() {
+  const done = MATCHES.filter(m => C.stats.R[m.id]).length;
+  $('#progress').innerHTML = `<b class="num">${done} / ${MATCHES.length}</b> <span>partidos jugados</span><div class="bar"><i style="width:${done / MATCHES.length * 100}%"></i></div>`;
+}
+
+/* ---------- Posiciones ---------- */
+function reviewItems() {
+  const it = [];
+  MATCHES.filter(m => !C.stats.R[m.id]).forEach(m => it.push(`<b>Juego ${m.id} sin planilla:</b> ${TEAMS[m.t1].n} vs ${TEAMS[m.t2].n} (${dparts(m.date).d} ${dparts(m.date).mon}). ${m.note || 'Pendiente.'} Mientras tanto, usa «Cargar resultado» o simula escenarios en Resultados.`));
+  Object.values(C.stats.S).filter(t => t.wol >= 2).forEach(t => it.push(`<b>${TEAMS[t.id].n} suma ${t.wol} partidos perdidos por W.O.</b> El Art. 7, parágrafo 2, prevé su eliminación y sanción para la siguiente vigencia. Las planillas los siguen programando, así que aquí cuentan como jugados. Puedes aplicar la regla en Desempates. No cambia a los clasificados.`));
+  MATCHES.filter(m => C.stats.R[m.id] && C.stats.R[m.id].wo === 'both').forEach(m => it.push(`<b>Juego ${m.id} contado como doble W.O.</b> (${TEAMS[m.t1].n} y ${TEAMS[m.t2].n}). El reglamento no prevé que ninguno se presente; aquí ambos suman 0 puntos y una derrota por W.O., sin sets ni puntos a favor. Conviene que el comité lo confirme.`));
+  const pr = MATCHES.filter(m => m.protest); if (pr.length) it.push(`<b>${pr.length} partidos con protesta registrada</b> por residencia de jugadores (juegos ${pr.map(m => m.id).join(', ')}). Si el comité resuelve a favor, el resultado podría cambiar; edítalo en Resultados.`);
+  it.push('<b>Juego limpio sin datos.</b> Las planillas traen anotaciones en el recuadro de sanciones, pero no pude confirmar que sean tarjetas, así que cuentan como 0. Si hubo tarjetas, cárgalas en Desempates.');
+  return it;
+}
+function groupCard(g) {
+  const rk = C.rk[g], pend = C.pp[g].pending;
+  const rows = rk.rows.map(r => {
+    const [cls, txt] = status(g, r.id);
+    const wo = r.wol ? `<span class="chip ${r.wol >= 2 ? 'bad' : 'warn'}" title="Partidos perdidos por W.O.">${r.wol} W.O.</span>` : '<span class="mut">–</span>';
+    return `<tr class="${r.pos <= 2 && !r.elim ? 'q' : ''}" data-team="${r.id}" tabindex="0" aria-label="Ver detalle de ${TEAMS[r.id].n}">
+      <td class="pos">${r.posMin !== r.posMax ? r.posMin + '–' + r.posMax : r.pos}</td>
+      <td><div class="tname"><span class="mono-id">${r.id}</span><span>${TEAMS[r.id].n}</span></div></td>
+      <td class="num">${r.pj}</td><td class="num">${r.pg}</td><td class="num">${r.pp}</td>
+      <td class="num pts">${r.pts}</td>
+      <td class="num">${r.sg}–${r.sp}</td><td class="num">${fq(r.setq)}</td>
+      <td class="num">${r.pf}–${r.pc}</td><td class="num">${fq(r.ptsq)}</td>
+      <td class="num">${r.fpts}</td><td>${wo}</td>
+      <td><span class="chip ${cls}">${txt}</span></td></tr>`;
+  }).join('');
+  const ties = rk.clusters.map(c => {
+    const by = [...new Set(c.decisions.map(d => d.by).filter(Boolean))].map(k => CRIT[k]);
+    const un = c.unresolved.length ? ' Empate sin resolver: se define por sorteo.' : '';
+    return `<div class="tie"><b>Empate a ${c.pts} puntos:</b> ${c.ids.map(i => TEAMS[i].s).join(' · ')}.<br>${by.length ? 'Decide: ' + by.join(', ') + '.' : ''}${un} <a href="#desempates" data-go="desempates">Ver criterio por criterio</a></div>`;
+  }).join('');
+  const pos = Object.keys(C.pp[g].pos).length && pend.length ? `<div><b>Posiciones posibles</b> con ${pend.length === 1 ? 'el partido pendiente' : 'los partidos pendientes'}:<div class="pp" style="margin-top:6px">${rk.rows.map(r => `<span class="chip mute">${TEAMS[r.id].s}: ${posRange(g, r.id)}</span>`).join('')}</div></div>` : '';
+  const pendTxt = pend.length ? `<div>${pend.map(m => `<span class="chip warn">Falta: ${TEAMS[m.t1].s} vs ${TEAMS[m.t2].s}</span>`).join(' ')}</div>` : '<div><span class="chip good">Grupo completo: 10 de 10 partidos</span></div>';
+  return `<article class="card gcard g${g}"><header><h2>Grupo ${g}</h2><span class="mut">Clasifican los 2 primeros</span></header>
+    <div class="tw"><table class="st"><thead><tr><th>#</th><th>Equipo</th><th title="Partidos jugados">PJ</th><th title="Ganados">G</th><th title="Perdidos">P</th><th>Pts</th><th title="Sets a favor–en contra">Sets</th><th title="Cociente de sets">C. sets</th><th title="Puntos a favor–en contra">Puntos</th><th title="Cociente de puntos">C. pts</th><th title="Puntos de juego limpio (menos es mejor)">J.L.</th><th>W.O.</th><th>Estado</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="gnote">${pendTxt}${ties}${pos}</div>
+    <div class="legend">3 pts ganar 2–0 o por W.O. · 2 pts ganar 2–1 · 1 pt perder 1–2 · 0 pts perder 0–2 o por W.O. Toca un equipo para ver su detalle.</div></article>`;
+}
+function renderPosiciones() {
+  const sf = bracketTeams();
+  const tile = (g) => {
+    const top = C.rk[g].rows.slice(0, 2).map(r => TEAMS[r.id].s).join(' y ');
+    const sure = C.rk[g].rows.slice(0, 2).every(r => status(g, r.id)[0] === 'good');
+    return `<div class="card tile"><div class="lab">Grupo ${g} · pasan a semifinales</div><div class="big">${top}</div><div class="small">${sure ? 'Clasificación matemáticamente asegurada.' : 'Provisional: aún hay partidos por jugar.'}</div></div>`;
+  };
+  const semis = `<div class="card tile"><div class="lab">Semifinales</div><div class="big" style="font-size:22px">${TEAMS[sf.A1].s} vs ${TEAMS[sf.B2].s}<br>${TEAMS[sf.B1].s} vs ${TEAMS[sf.A2].s}</div><div class="small"><a href="#fase-final" data-go="fase-final">Ver llaves y registrar resultados</a></div></div>`;
+  const items = reviewItems();
+  $('#p-posiciones').innerHTML = `<div class="strip">${tile('A')}${tile('B')}${semis}</div>
+    <details class="card review"><summary>Por revisar antes de oficializar (${items.length})</summary><ul>${items.map(x => `<li>${x}</li>`).join('')}</ul></details>
+    <div class="grid2">${groupCard('A')}${groupCard('B')}</div>
+    <p class="foot">Resultados leídos a mano de las planillas CAVA (20 hojas del PDF). Verifica los marcadores antes de publicarlos; puedes corregirlos en la pestaña Resultados y los cambios se guardan solo en este navegador.</p>`;
+}
+function bracketTeams() { const A = C.rk.A.rows, B = C.rk.B.rows; return { A1: A[0].id, A2: A[1].id, B1: B[0].id, B2: B[1].id }; }
+
+/* ---------- Resultados ---------- */
+function setsText(r) { return r.sets.map(s => `${s[0]}–${s[1]}`); }
+function matchCard(m) {
+  const r = C.stats.R[m.id], edited = state.ov[m.id] !== undefined;
+  const p = dparts(m.date);
+  const badges = [`<span class="chip mute">Juego ${m.id}</span>`, `<span class="chip mute">Grupo ${m.g}</span>`];
+  if (r && r.wo) badges.push(r.wo === 'both' ? '<span class="chip bad">Doble W.O.</span>' : '<span class="chip bad">W.O.</span>');
+  if (m.protest) badges.push('<span class="chip warn">Protesta</span>');
+  if (edited) badges.push('<span class="chip gold">Editado</span>');
+  if (!r) badges.push('<span class="chip warn">Pendiente</span>');
+  const w1 = r && r.winner === 't1', w2 = r && r.winner === 't2';
+  const invalid = r && !r.wo ? r.sets.map((s, i) => !setValid(i, s[0], s[1])) : [];
+  const sets = r && !r.sets.length ? '<span class="mut">Sin sets jugados</span>' : r ? r.sets.map((s, i) => `<span class="setp ${invalid[i] ? 'bad' : ''}" ${invalid[i] ? 'title="Marcador atípico: los sets 1 y 2 van a 25 y el 3.º a 15, con diferencia de 2"' : ''}>${s[0]}–${s[1]}</span>`).join('') : '<span class="mut">Sin marcador</span>';
+  const note = [m.note && !r ? m.note : '', m.note && r && r.wo ? m.note : '', m.protest || ''].filter(Boolean).map(x => `<div class="mc-note">${x}</div>`).join('');
+  const ed = ui.editing === m.id ? editor(m) : '';
+  return `<article class="card mc g${m.g} ${r ? '' : 'pend'}" id="m${m.id}">
+    <div class="mc-meta"><span class="num"><b>${m.time || 'Hora por definir'}</b></span>${badges.join('')}</div>
+    <div class="mc-main">
+      <div class="mc-t r ${w1 ? 'win' : ''}">${TEAMS[m.t1].s}<small>${r ? '+' + r.p1 + ' pts' : '&nbsp;'}</small></div>
+      <div class="score num">${r ? `<span class="${w1 ? '' : 'lo'}">${r.s1}</span><span class="lo">–</span><span class="${w2 ? '' : 'lo'}">${r.s2}</span>` : '<span class="lo">vs</span>'}</div>
+      <div class="mc-t ${w2 ? 'win' : ''}">${TEAMS[m.t2].s}<small>${r ? '+' + r.p2 + ' pts' : '&nbsp;'}</small></div>
+    </div>
+    <div class="mc-sets num">${sets}</div>${note}
+    <div class="mc-foot"><span class="mut">${r && r.wo === 'both' ? 'Ninguno se presentó: 0 puntos para ambos' : r && r.wo ? 'Marcador reglamentario 25–0 por W.O.' : ''}</span>
+      <span class="row"><button class="btn sm" data-edit="${m.id}">${r ? 'Editar' : 'Cargar resultado'}</button>${edited ? `<button class="btn sm" data-reset="${m.id}">Volver al original</button>` : ''}</span></div>${ed}</article>`;
+}
+function editor(m) {
+  const cur = state.ov[m.id] !== undefined ? state.ov[m.id] : {};
+  const base = cur.sets !== undefined ? cur.sets : m.sets; const wo = cur.wo !== undefined ? cur.wo : (m.wo || null);
+  const real = (!wo && base) ? base : [];
+  const cell = (i, t) => `<td><input type="number" min="0" max="99" inputmode="numeric" id="e${m.id}s${i}t${t}" value="${real[i] ? real[i][t] : ''}" aria-label="Set ${i + 1}, ${TEAMS[t ? m.t2 : m.t1].s}"></td>`;
+  return `<div class="editor" data-ed="${m.id}"><div class="mut">Sets 1 y 2 a 25 puntos; el 3.º a 15. Deja vacío el set que no se jugó.</div>
+    <table><thead><tr><th></th><th>${TEAMS[m.t1].s}</th><th>${TEAMS[m.t2].s}</th></tr></thead><tbody>
+    ${[0, 1, 2].map(i => `<tr><td>Set ${i + 1}</td>${cell(i, 0)}${cell(i, 1)}</tr>`).join('')}</tbody></table>
+    <label class="row">Partido por W.O.: <select class="sel" id="e${m.id}wo"><option value="">No</option><option value="t1" ${wo === 't1' ? 'selected' : ''}>Pierde ${TEAMS[m.t1].s}</option><option value="t2" ${wo === 't2' ? 'selected' : ''}>Pierde ${TEAMS[m.t2].s}</option><option value="both" ${wo === 'both' ? 'selected' : ''}>Ninguno se presentó (doble W.O.)</option></select></label>
+    <div class="prev" id="e${m.id}prev"></div>
+    <div class="row"><button class="btn pri sm" data-save="${m.id}">Guardar</button><button class="btn sm" data-cancel="1">Cancelar</button></div></div>`;
+}
+function readEditor(id) {
+  const m = MATCHES.find(x => x.id === id); const sets = [];
+  for (let i = 0; i < 3; i++) { const a = $('#e' + id + 's' + i + 't0').value, b = $('#e' + id + 's' + i + 't1').value; if (a === '' && b === '') continue; if (a === '' || b === '') return { err: 'Falta un marcador en el set ' + (i + 1) + '.' }; sets.push([+a, +b]); }
+  const wo = $('#e' + id + 'wo').value || null;
+  return { m, sets, wo };
+}
+function previewEditor(id) {
+  const q = readEditor(id); const el = $('#e' + id + 'prev'); if (!el) return;
+  if (q.err) { el.textContent = q.err; return; }
+  const r = resultOf(q.m, { sets: q.sets.length ? q.sets : null, wo: q.wo });
+  if (r && r.wo === 'both') { el.textContent = 'Ambos pierden por W.O.: 0 puntos para cada equipo y se cuenta como jugado.'; return; }
+  if (!r) { el.textContent = 'Aún no hay ganador: un equipo necesita 2 sets.'; return; }
+  const bad = !q.wo ? r.sets.map((s, i) => setValid(i, s[0], s[1]) ? '' : `set ${i + 1}`).filter(Boolean) : [];
+  el.innerHTML = `Resultado: <b>${TEAMS[r.winner === 't1' ? q.m.t1 : q.m.t2].s}</b> gana ${Math.max(r.s1, r.s2)}–${Math.min(r.s1, r.s2)} (${r.p1} y ${r.p2} puntos).${bad.length ? ' <span class="chip warn">Marcador atípico en ' + bad.join(', ') + '</span>' : ''}`;
+}
+function renderResultados() {
+  const dates = [...new Set(MATCHES.map(m => m.date))];
+  const list = MATCHES.filter(m => (ui.g === 'T' || m.g === ui.g) && (!ui.team || m.t1 === ui.team || m.t2 === ui.team) && (!ui.date || m.date === ui.date));
+  const anyEdit = Object.keys(state.ov).length > 0;
+  const opts = Object.keys(TEAMS).map(id => `<option value="${id}" ${ui.team === id ? 'selected' : ''}>${TEAMS[id].n} (${TEAMS[id].g})</option>`).join('');
+  const chips = `<button class="dchip" data-date="" aria-pressed="${!ui.date}"><b>Todas</b><span>fechas</span></button>` + dates.map(d => { const p = dparts(d); return `<button class="dchip" data-date="${d}" aria-pressed="${ui.date === d}"><b>${p.d}</b><span>${p.dow} ${p.mon}</span></button>`; }).join('');
+  const days = dates.filter(d => list.some(m => m.date === d)).map(d => {
+    const p = dparts(d), ms = list.filter(m => m.date === d);
+    return `<section class="day"><h3>${p.dow} ${p.d} de ${p.mon}<small>${ms.length} ${ms.length === 1 ? 'partido' : 'partidos'}</small></h3><div class="mlist">${ms.map(matchCard).join('')}</div></section>`;
+  }).join('') || '<p class="mut">No hay partidos con ese filtro.</p>';
+  $('#p-resultados').innerHTML = `<div class="filters">
+    <div class="seg" role="group" aria-label="Grupo">${[['T', 'Todos'], ['A', 'Grupo A'], ['B', 'Grupo B']].map(([k, l]) => `<button data-g="${k}" aria-pressed="${ui.g === k}">${l}</button>`).join('')}</div>
+    <label class="row"><span class="mut">Equipo</span><select class="sel" id="teamSel"><option value="">Todos</option>${opts}</select></label>
+    ${anyEdit ? '<button class="btn sm" data-resetall="1">Restablecer todos los marcadores</button>' : ''}</div>
+    <div class="dates" role="group" aria-label="Fecha">${chips}</div>${days}`;
+  if (ui.editing) previewEditor(ui.editing);
+}
+
+/* ---------- Desempates ---------- */
+function stepper(id, k) { const v = (state.fp[id] && state.fp[id][k]) || 0; return `<span class="stp"><button data-fp="${id}|${k}|-1" aria-label="Quitar">−</button><output class="num">${v}</output><button data-fp="${id}|${k}|1" aria-label="Sumar">+</button></span>`; }
+function clusterBlock(g, c) {
+  const S = C.stats.S, pair = c.pair;
+  const cols = [['wins', 'Ganados', s => s.pg], ['fp', 'Juego limpio', s => s.fpts], ['setq', 'Coc. sets', s => fq(s.setq)], ['ptsq', 'Coc. puntos', s => fq(s.ptsq)]];
+  if (pair) cols.push(['h2h', 'Entre sí', s => { const o = c.ids.find(i => i !== s.id); const v = h2h(s.id, o, C.stats.R); return v > 0 ? 'Ganó' : v < 0 ? 'Perdió' : '–'; }]);
+  const decIdx = {}; c.decisions.forEach((d, i) => { if (d.by) decIdx[d.a] = d.by; });
+  const head = cols.map(x => `<th>${x[1]}</th>`).join('');
+  const body = c.ids.map(id => { const s = S[id]; return `<tr><td>${tm(id)}</td><td class="num">${C.rk[g].rows.find(r => r.id === id).pos}.º</td>${cols.map(x => `<td class="num ${decIdx[id] === x[0] ? 'dec' : ''}">${x[2](s)}</td>`).join('')}</tr>`; }).join('');
+  const un = c.unresolved.map(u => {
+    const ord = state.draw[u.key];
+    return `<div class="tie" style="margin-top:8px"><b>Sorteo:</b> ${u.ids.map(i => TEAMS[i].s).join(', ')} quedaron iguales en todos los criterios. ${ord ? 'Orden sorteado registrado.' : 'Sin sorteo registrado.'} <button class="btn sm" data-draw="${u.key}">${ord ? 'Repetir sorteo' : 'Sortear'}</button></div>`;
+  }).join('');
+  const dr = Object.keys(state.draw).filter(k => c.ids.slice().sort().join('-') === k || c.ids.every(i => k.split('-').includes(i))).map(k => `<button class="btn sm" data-undraw="${k}">Quitar sorteo</button>`).join(' ');
+  const by = [...new Set(c.decisions.map(d => d.by).filter(Boolean))].map(k => CRIT[k]);
+  return `<div class="cl"><h4>Empate a ${c.pts} puntos (${c.ids.length} equipos)</h4>
+    <p class="mut" style="margin-bottom:6px">Se aplica la lista de ${pair ? '2 equipos' : '3 o más equipos'}. ${by.length ? 'Decide: <b>' + by.join(', ') + '</b>.' : ''}</p>
+    <div class="tw"><table class="cmp"><thead><tr><th>Equipo</th><th>Pos.</th>${head}</tr></thead><tbody>${body}</tbody></table></div>${un}${dr ? '<div style="margin-top:6px">' + dr + '</div>' : ''}</div>`;
+}
+function renderDesempates() {
+  const blocks = ['A', 'B'].map(g => `<article class="card pad gcard g${g}" style="border-top:5px solid var(--${g === 'A' ? 'a' : 'b'})"><h2 style="font-size:26px;text-transform:uppercase">Grupo ${g}</h2>${C.rk[g].clusters.length ? C.rk[g].clusters.map(c => clusterBlock(g, c)).join('') : '<p class="mut" style="margin-top:6px">Ningún equipo está empatado en puntos. Las posiciones se definen solo por puntos.</p>'}</article>`).join('');
+  const fpRows = Object.keys(TEAMS).map(id => `<tr><td>${tm(id)}</td><td>${stepper(id, 'am')}</td><td>${stepper(id, 'ro')}</td><td>${stepper(id, 'ex')}</td><td>${stepper(id, 'de')}</td><td>${stepper(id, 'ag')}</td><td class="num"><b>${C.stats.S[id].fpts}</b></td></tr>`).join('');
+  $('#p-desempates').innerHTML = `<div class="two" style="margin-bottom:16px">
+    <article class="card pad"><h3 style="font-size:24px">Entre 2 equipos (Art. 8-A)</h3><ol class="crit"><li>Mayor número de partidos ganados</li><li>Juego limpio</li><li>Cociente de sets</li><li>Cociente de puntos</li><li>Ganador del encuentro entre sí</li><li>Sorteo</li></ol></article>
+    <article class="card pad"><h3 style="font-size:24px">Entre 3 o más equipos (Art. 8-B)</h3><ol class="crit"><li>Mayor número de partidos ganados</li><li>Juego limpio</li><li>Cociente de sets</li><li>Cociente de puntos</li><li>Sorteo</li></ol><p class="mut" style="margin-top:10px;font-size:14px">Cociente de sets = sets ganados ÷ sets perdidos. Cociente de puntos = puntos a favor ÷ en contra. Un W.O. cuenta 2–0 y 50–0. Con 0 en contra el cociente es infinito (∞).</p></article></div>
+    <div class="grid2">${blocks}</div>
+    <article class="card pad" style="margin-top:16px"><h3 style="font-size:24px">Juego limpio (Art. 9)</h3>
+    <p class="mut" style="margin:4px 0 10px;max-width:80ch">Es el 2.º criterio de desempate y no se acumula a la siguiente fase. Menos puntos es mejor. Las planillas no traen tarjetas claras: aquí todo está en 0. Cuéntalas si las hubo y las tablas se recalculan.</p>
+    <div class="tw"><table class="cmp"><thead><tr><th>Equipo</th><th>Amarilla (10)</th><th>Roja (20)</th><th>Expulsión (60)</th><th>Descalif. (80)</th><th>Agresión (90)</th><th>Total</th></tr></thead><tbody>${fpRows}</tbody></table></div></article>
+    <article class="card pad" style="margin-top:16px"><h3 style="font-size:24px">Regla de W.O.</h3><p class="mut" style="margin:4px 0 10px;max-width:80ch">Dos partidos perdidos por W.O. eliminan al equipo (Art. 7, parágrafo 2). ${Object.values(C.stats.S).filter(t => t.wol >= 2).map(t => TEAMS[t.id].s + ' (' + t.wol + ')').join(' y ') || 'Ningún equipo'} ${Object.values(C.stats.S).filter(t => t.wol >= 2).length ? 'acumulan 2 o más hoy.' : 'tiene 2 hoy.'}</p>
+    <label class="row"><input type="checkbox" id="elimChk" ${state.elim ? 'checked' : ''}> <span>Aplicar eliminación: los equipos con 2 W.O. pasan al final de su grupo</span></label></article>`;
+}
+
+/* ---------- Fase final ---------- */
+function winnerOf(sel, a, b) { if (!sel) return { w: null, l: null }; const [x, y] = sel.split('-').map(Number); return x > y ? { w: a, l: b, x, y } : { w: b, l: a, x, y }; }
+function renderFinal() {
+  const t = bracketTeams();
+  const s1 = winnerOf(finalSel.s1, t.A1, t.B2), s2 = winnerOf(finalSel.s2, t.B1, t.A2);
+  const fa = s1.w, fb = s2.w, ta = s1.l, tb = s2.l;
+  const fin = fa && fb ? winnerOf(finalSel.f, fa, fb) : { w: null }, ter = ta && tb ? winnerOf(finalSel.t, ta, tb) : { w: null };
+  const prov = (g, id) => { const st = status(g, id)[0]; return st === 'good' ? '' : '<span class="chip warn">Provisional</span>'; };
+  const sel = (key, opts, dis) => `<select class="sel" data-fsel="${key}" ${dis ? 'disabled' : ''} aria-label="Resultado en sets"><option value="">Sin jugar</option>${opts.map(o => `<option value="${o}" ${finalSel[key] === o ? 'selected' : ''}>${o.replace('-', ' – ')} en sets</option>`).join('')}</select>`;
+  const tie = (title, key, top, bot, res, opts, topSeed, botSeed, topG, botG) => {
+    const row = (id, seed, g, isW, isL, sc) => id ? `<div class="slot ${isW ? 'w' : ''} ${isL ? 'l' : ''}"><span class="seed">${seed}</span><span>${tm(id, true)} ${g ? prov(g, id) : ''}</span><span class="sc num">${sc ?? ''}</span></div>` : `<div class="slot l"><span class="seed">${seed}</span><span class="mut">Por definir</span><span></span></div>`;
+    const has = top && bot;
+    return `<div class="card tie2"><div class="mut" style="font:600 13px var(--display);letter-spacing:.08em;text-transform:uppercase;margin-bottom:2px">${title}</div>
+      ${row(top, topSeed, topG, res.w === top, res.l === top && res.l, res.w ? (res.w === top ? res.x : res.y) : '')}
+      ${row(bot, botSeed, botG, res.w === bot, res.l === bot && res.l, res.w ? (res.w === bot ? res.x : res.y) : '')}
+      <div class="row" style="margin-top:8px">${sel(key, opts, !has)}</div></div>`;
+  };
+  const semOpts = ['2-0', '2-1', '1-2', '0-2'], finOpts = ['3-0', '3-1', '3-2', '2-3', '1-3', '0-3'];
+  const champ = fin.w ? `<div class="card champ"><div class="kick" style="color:var(--ink)">Campeón del voleibol</div><b>${TEAMS[fin.w].n}</b>${fin.l ? `<div class="mut">Subcampeón: ${TEAMS[fin.l].n}${ter.w ? ' · Tercer puesto: ' + TEAMS[ter.w].n : ''}</div>` : ''}</div>` : '';
+  $('#p-fase-final').innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><p class="mut" style="max-width:70ch">Los cruces salen solos de las tablas de posiciones. Registra el resultado en sets de cada partido y el ganador avanza. Las semifinales son al mejor de 3 sets; el tercer puesto y la final, al mejor de 5.</p><button class="btn sm" data-resetfinal="1">Reiniciar fase final</button></div>
+    <div class="bracket"><div class="rd"><h3>Semifinales</h3>
+      ${tie('Semifinal 1', 's1', t.A1, t.B2, s1, semOpts, '1.º A', '2.º B', 'A', 'B')}
+      ${tie('Semifinal 2', 's2', t.B1, t.A2, s2, semOpts, '1.º B', '2.º A', 'B', 'A')}</div>
+      <div class="arrow">→</div>
+      <div class="rd"><h3>Final y tercer puesto</h3>
+      ${tie('Final', 'f', fa, fb, fin, finOpts, 'Gana S1', 'Gana S2')}
+      ${tie('Tercer puesto', 't', ta, tb, ter, finOpts, 'Pierde S1', 'Pierde S2')}</div></div>${champ}
+    <p class="foot">«Provisional» marca un equipo cuya posición aún puede cambiar porque faltan partidos en su grupo. Medallas: oro, plata y bronce.</p>`;
+}
+
+/* ---------- Reglamento ---------- */
+function renderReglamento() {
+  const pt = [['Partido ganado 2 sets a 0', 3], ['Partido ganado por W.O.', '3 (25-0, 25-0)'], ['Partido ganado 2 sets a 1', 2], ['Partido perdido 1 set a 2', 1], ['Partido perdido 0 sets a 2', 0], ['Perdido por abandono, incomparecencia o terminación anticipada (W.O.)', '0 (25-0, 25-0)']];
+  const jl = [['Tarjeta amarilla', 10], ['Tarjeta roja', 20], ['Expulsión', 60], ['Descalificación', 80], ['Conductas que generen agresiones físicas y/o terminación del encuentro', 90]];
+  const tbl = (h, rows) => `<table class="rt"><thead><tr><th>${h[0]}</th><th>${h[1]}</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table>`;
+  const D = (t, body, open) => `<details class="rg" ${open ? 'open' : ''}><summary>${t}</summary><div class="in">${body}</div></details>`;
+  $('#p-reglamento').innerHTML = `<p class="mut" style="margin-bottom:12px;max-width:75ch">Resumen del Reglamento Técnico de Voleibol de los V Juegos Nacionales Deportivos y Recreativos Comunales. Para casos no previstos decide el Comité Organizador (Art. 14).</p>
+  ${D('Puntaje por partido (Art. 7)', tbl(['Resultado', 'Puntos'], pt) + '<p>Un W.O. (abandono, incomparecencia o terminación anticipada) da 3 puntos al equipo que se presentó y 0 al otro, con resultado 2–0 y 25–0 en cada set. Dos partidos perdidos por W.O. eliminan al equipo y lo sancionan para la siguiente vigencia. Si ninguno de los dos equipos se presenta, el reglamento no lo regula: aquí se cuenta como doble W.O. (0 puntos y sin sets para ambos).</p>', true)}
+  ${D('Desempate (Art. 8)', '<div class="two"><div><b>Entre 2 equipos</b><ol><li>Mayor número de partidos ganados</li><li>Juego limpio</li><li>Cociente de sets</li><li>Cociente de puntos</li><li>Ganador del encuentro entre sí</li><li>Sorteo</li></ol></div><div><b>Entre 3 o más equipos</b><ol><li>Mayor número de partidos ganados</li><li>Juego limpio</li><li>Cociente de sets</li><li>Cociente de puntos</li><li>Sorteo</li></ol></div></div>')}
+  ${D('Juego limpio (Art. 9)', tbl(['Falta', 'Puntos'], jl) + '<p>Solo se usa como segundo ítem de desempate en deportes de conjunto y no se acumula a la siguiente fase.</p>')}
+  ${D('Sistema de juego y sets (Art. 10)', '<ul><li>Cada partido es al mejor de 3 sets; gana quien consiga 2. Los dos primeros sets van a 25 puntos y el tercero, si hace falta, a 15.</li><li>Tercer puesto y final: mejor de 5 sets, gana quien consiga 3. Los cuatro primeros a 25 y el quinto a 15.</li><li>Al inicio se sortean campo y saque; hay cambio de campo al final de cada set.</li><li>Se puede golpear el balón con cualquier parte del cuerpo, incluso las piernas. Nadie puede tocar la red.</li><li>Rotación en sentido de las manecillas del reloj, definida al inicio de cada set.</li><li>Hasta 6 cambios por set; cada jugador solo puede ser reemplazado una vez.</li><li>En la zona técnica solo permanecen los jugadores y el responsable técnico.</li><li>No hay tiempo de espera para iniciar un partido, salvo lo previsto en la Carta Deportiva Fundamental.</li></ul>')}
+  ${D('Quién puede jugar (Art. 5 y 6)', '<ul><li>Equipos mixtos de 8 a 10 jugadores: 4 o 5 hombres y 4 o 5 mujeres, todos mayores de 18 años.</li><li>Para iniciar, 6 jugadores inscritos en planilla y habilitados en cancha, con al menos 2 mayores de 40 años que permanecen todo el partido.</li><li>Siempre debe haber en cancha mínimo 2 jugadores del sexo opuesto. Incumplirlo es pérdida por W.O.</li><li>Si un equipo queda con 5 jugadores, el árbitro termina el partido: pierde 2–0 con 25–0 en cada set, salvo que el marcador ya fuera mayor.</li><li>Un jugador habilitado está inscrito en planilla, sin sanciones vigentes ni concepto médico que lo limite.</li><li>No puede jugar quien esté bajo efectos de alcohol o sustancias psicoactivas.</li></ul>')}
+  ${D('Planilla y presentación (Art. 11 y 12)', '<ul><li>Los equipos llegan 30 minutos antes de la hora programada y no hay tiempo de espera.</li><li>Cada jugador se presenta con documento de identidad y acreditación oficial.</li><li>Quien llega con el partido iniciado puede inscribirse en planilla si está inscrito oficialmente y presenta documento y acreditación.</li><li>Uniforme de competencia: camiseta, pantaloneta o short, medias y zapato adecuado. Sin publicidad política, de alcohol, cigarrillos o apuestas, ni mensajes ofensivos.</li></ul>')}
+  ${D('Terminación del partido (Art. 10)', '<ul><li>Pasado el 70 % del juego, si no puede continuar por fuerza mayor, se mantiene el marcador hasta ese momento (excepto batalla campal).</li><li>El árbitro puede terminarlo por batalla campal, expulsado que no sale tras 2 minutos, resistencia a abandonar el escenario, retiro voluntario, invasión de cancha, faltas de garantías o discriminación.</li><li>Las sanciones disciplinarias y técnicas siguen el reglamento de la FIVB.</li></ul>')}
+  ${D('Medallas (Art. 13)', '<p>En la final nacional se entrega una medalla de oro, una de plata y una de bronce para la modalidad mixta.</p>')}`;
+}
+
+/* ---------- Detalle de equipo ---------- */
+function openTeam(id) {
+  const s = C.stats.S[id], g = s.g, row = C.rk[g].rows.find(r => r.id === id);
+  const items = s.played.map(p => { const m = MATCHES.find(x => x.id === p.id), r = C.stats.R[m.id], me = m.t1 === id ? 't1' : 't2'; const mine = me === 't1' ? r.s1 : r.s2, his = me === 't1' ? r.s2 : r.s1; return { m, r, p, mine, his, d: m.date + (m.time || '') }; }).sort((a, b) => a.d < b.d ? -1 : 1);
+  const pend = MATCHES.filter(m => (m.t1 === id || m.t2 === id) && !C.stats.R[m.id]);
+  $('#sheet').innerHTML = `<header><h3>${TEAMS[id].n}</h3><button class="btn sm" data-close="1">Cerrar</button></header>
+    <div class="kv"><div><b>${row.pos}.º</b><span>Grupo ${g}</span></div><div><b class="num">${s.pts}</b><span>Puntos</span></div><div><b class="num">${s.pg}–${s.pp}</b><span>Ganados–perdidos</span></div><div><b class="num">${s.sg}–${s.sp}</b><span>Sets (${fq(s.setq)})</span></div><div><b class="num">${s.pf}–${s.pc}</b><span>Puntos (${fq(s.ptsq)})</span></div><div><b>${posRange(g, id)}</b><span>Posición posible</span></div></div>
+    <div class="hl">${items.map(x => { const op = x.m.t1 === id ? x.m.t2 : x.m.t1; return `<div class="it"><span class="chip ${x.p.won ? 'good' : 'bad'}">${x.p.won ? 'Ganó' : 'Perdió'}</span><span>${TEAMS[op].s}<br><small class="mut">${dparts(x.m.date).d} ${dparts(x.m.date).mon} · ${x.r.wo ? 'W.O.' : setsText({ sets: x.r.sets.map(st => x.m.t1 === id ? st : [st[1], st[0]]) }).join(' · ')}</small></span><span class="res num">${x.mine}–${x.his} · +${x.p.pts}</span></div>`; }).join('')}
+    ${pend.map(m => `<div class="it"><span class="chip warn">Pendiente</span><span>${TEAMS[m.t1 === id ? m.t2 : m.t1].s}</span><span class="res">–</span></div>`).join('')}</div>`;
+  $('#modal').hidden = false; $('#sheet').querySelector('button').focus();
+}
+
+/* ---------- Eventos ---------- */
+function setTab(t, push) {
+  ui.tab = t; document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== 'p-' + t);
+  if (push) { try { history.replaceState(null, '', '#' + t); } catch (e) { location.hash = t; } }
+  window.scrollTo({ top: 0 });
+}
+function renderAll() { C = compute(); renderProgress(); renderPosiciones(); renderResultados(); renderDesempates(); renderFinal(); renderReglamento(); }
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-tab],[data-go],[data-team],[data-g],[data-date],[data-edit],[data-save],[data-cancel],[data-reset],[data-resetall],[data-fp],[data-draw],[data-undraw],[data-resetfinal],[data-close]');
+  if (!t) { if (e.target.id === 'modal') $('#modal').hidden = true; return; }
+  const d = t.dataset;
+  if (d.tab) return setTab(d.tab, true);
+  if (d.go) { e.preventDefault(); return setTab(d.go, true); }
+  if (d.close) { $('#modal').hidden = true; return; }
+  if (d.team) return openTeam(d.team);
+  if (d.g) { ui.g = d.g; return renderResultados(); }
+  if (d.date !== undefined && t.classList.contains('dchip')) { ui.date = d.date; return renderResultados(); }
+  if (d.edit) { ui.editing = +d.edit; renderResultados(); const el = $('#m' + d.edit); if (el) el.scrollIntoView({ block: 'center' }); return; }
+  if (d.cancel) { ui.editing = null; return renderResultados(); }
+  if (d.save) {
+    const id = +d.save, q = readEditor(id); if (q.err) { $('#e' + id + 'prev').textContent = q.err; return; }
+    const m = q.m; const same = (q.wo || null) === (m.wo || null) && (q.wo || JSON.stringify(q.sets) === JSON.stringify(m.sets || []));
+    if (same) delete state.ov[id];
+    else if (q.wo) state.ov[id] = { wo: q.wo, sets: null };
+    else state.ov[id] = { sets: q.sets.length ? q.sets : null, wo: null };
+    ui.editing = null; save(); return renderAll();
+  }
+  if (d.reset) { delete state.ov[+d.reset]; save(); return renderAll(); }
+  if (d.resetall) { state.ov = {}; save(); return renderAll(); }
+  if (d.fp) { const [id, k, dl] = d.fp.split('|'); const f = state.fp[id] = state.fp[id] || {}; f[k] = Math.max(0, (f[k] || 0) + +dl); save(); return renderAll(); }
+  if (d.draw) { const ids = d.draw.split('-'); for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[ids[i], ids[j]] = [ids[j], ids[i]]; } state.draw[d.draw] = ids; save(); return renderAll(); }
+  if (d.undraw) { delete state.draw[d.undraw]; save(); return renderAll(); }
+  if (d.resetfinal) { finalSel = { s1: '', s2: '', f: '', t: '' }; save(); return renderFinal(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') $('#modal').hidden = true;
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('tr[data-team]')) { e.preventDefault(); openTeam(e.target.dataset.team); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'teamSel') { ui.team = e.target.value; renderResultados(); }
+  else if (e.target.id === 'elimChk') { state.elim = e.target.checked; save(); renderAll(); }
+  else if (e.target.dataset && e.target.dataset.fsel) { finalSel[e.target.dataset.fsel] = e.target.value; if (e.target.dataset.fsel === 's1' || e.target.dataset.fsel === 's2') { finalSel.f = ''; finalSel.t = ''; } save(); renderFinal(); }
+});
+document.addEventListener('input', e => { const ed = e.target.closest && e.target.closest('[data-ed]'); if (ed) previewEditor(+ed.dataset.ed); });
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['posiciones', 'resultados', 'desempates', 'fase-final', 'reglamento'].includes(h)) setTab(h, false); });
+load(); renderAll();
+{ const h = location.hash.slice(1); setTab(['posiciones', 'resultados', 'desempates', 'fase-final', 'reglamento'].includes(h) ? h : 'posiciones', false); }
+</script>
+</body>
+</html>
