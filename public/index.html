@@ -117,7 +117,9 @@ button,select,input{font:inherit;color:inherit}
   <section class="panel" id="p-desempates" hidden></section>
   <section class="panel" id="p-fase-final" hidden></section>
   <section class="panel" id="p-reglamento" hidden></section>
+  <footer class="adm" id="adm"></footer>
 </main>
+<div class="aviso" id="aviso" role="alert" hidden></div>
 
 <style>
 .strip{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:16px}
@@ -240,6 +242,13 @@ table.rt{border-collapse:collapse;width:100%;font-size:15px}
 .hl .it{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
 .hl .res{font:700 18px var(--display)}
 .foot{margin-top:28px;font-size:13px;color:var(--muted);max-width:90ch}
+.adm{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;font-size:13px}
+.login{display:grid;gap:12px;padding:16px}
+.login label{display:grid;gap:4px;font-weight:600;font-size:14px}
+.login .chip{white-space:normal;justify-self:start}
+.login .chip[hidden]{display:none}
+.aviso{position:fixed;left:14px;right:14px;bottom:14px;z-index:60;max-width:560px;margin:0 auto;padding:12px 16px;border-radius:10px;background:var(--bad-soft);color:var(--bad);border:1px solid var(--bad);font-weight:600}
+.aviso[hidden]{display:none}
 </style>
 
 <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt"><div class="sheet" id="sheet"></div></div>
@@ -471,21 +480,32 @@ if (typeof module !== 'undefined') module.exports = { TEAMS, GROUPS, MATCHES, em
 </script>
 <script>
 /* ===== INTERFAZ ===== */
-const KEY = 'vb-sabaneta-2026-v1';
+const CACHE = 'vb-sabaneta-2026-nube';
 let state = emptyState();
 let ui = { tab: 'posiciones', g: 'T', team: '', date: '', editing: null };
 let finalSel = { s1: '', s2: '', f: '', t: '' };
+let cloud = null, admin = null; // admin = correo de la sesión de administrador
 
-function load() {
-  try {
-    const raw = localStorage.getItem(KEY); if (!raw) return;
-    const d = JSON.parse(raw);
-    state.ov = d.ov || {}; state.fp = d.fp || {}; state.draw = d.draw || {}; state.elim = !!d.elim;
-    finalSel = Object.assign(finalSel, d.final || {});
-  } catch (e) {}
+function normalize(d) {
+  d = d || {};
+  return { ov: d.ov || {}, fp: d.fp || {}, draw: d.draw || {}, elim: !!d.elim, final: Object.assign({ s1: '', s2: '', f: '', t: '' }, d.final) };
 }
-function save() {
-  try { localStorage.setItem(KEY, JSON.stringify({ ov: state.ov, fp: state.fp, draw: state.draw, elim: state.elim, final: finalSel })); } catch (e) {}
+function applyData(d) { state.ov = d.ov; state.fp = d.fp; state.draw = d.draw; state.elim = d.elim; finalSel = d.final; }
+function currentData() { return { ov: state.ov, fp: state.fp, draw: state.draw, elim: state.elim, final: finalSel }; }
+/* copia de la última versión de la nube, para pintar de inmediato al volver a entrar */
+function load() { try { applyData(normalize(JSON.parse(localStorage.getItem(CACHE)))); } catch (e) {} }
+function cache() { try { localStorage.setItem(CACHE, JSON.stringify(currentData())); } catch (e) {} }
+
+/* aplica un cambio en pantalla y lo guarda en la nube */
+function edit(mutate) {
+  if (!admin) return;
+  const before = JSON.stringify(currentData());
+  const d = currentData(); mutate(d); applyData(d); renderAll();
+  cloud.commit(mutate).then(cache).catch(e => {
+    console.error(e);
+    applyData(normalize(JSON.parse(before))); renderAll();
+    notice('No se pudo guardar el cambio. Revisa tu conexión y vuelve a intentarlo.');
+  });
 }
 const $ = (s, r) => (r || document).querySelector(s);
 const DOW = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
@@ -556,12 +576,12 @@ function renderPosiciones() {
     const sure = C.rk[g].rows.slice(0, 2).every(r => status(g, r.id)[0] === 'good');
     return `<div class="card tile"><div class="lab">Grupo ${g} · pasan a semifinales</div><div class="big">${top}</div><div class="small">${sure ? 'Clasificación matemáticamente asegurada.' : 'Provisional: aún hay partidos por jugar.'}</div></div>`;
   };
-  const semis = `<div class="card tile"><div class="lab">Semifinales</div><div class="big" style="font-size:22px">${TEAMS[sf.A1].s} vs ${TEAMS[sf.B2].s}<br>${TEAMS[sf.B1].s} vs ${TEAMS[sf.A2].s}</div><div class="small"><a href="#fase-final" data-go="fase-final">Ver llaves y registrar resultados</a></div></div>`;
+  const semis = `<div class="card tile"><div class="lab">Semifinales</div><div class="big" style="font-size:22px">${TEAMS[sf.A1].s} vs ${TEAMS[sf.B2].s}<br>${TEAMS[sf.B1].s} vs ${TEAMS[sf.A2].s}</div><div class="small"><a href="#fase-final" data-go="fase-final">${admin ? 'Ver llaves y registrar resultados' : 'Ver llaves'}</a></div></div>`;
   const items = reviewItems();
   $('#p-posiciones').innerHTML = `<div class="strip">${tile('A')}${tile('B')}${semis}</div>
-    <details class="card review"><summary>Por revisar antes de oficializar (${items.length})</summary><ul>${items.map(x => `<li>${x}</li>`).join('')}</ul></details>
+    ${admin ? `<details class="card review"><summary>Por revisar antes de oficializar (${items.length})</summary><ul>${items.map(x => `<li>${x}</li>`).join('')}</ul></details>` : ''}
     <div class="grid2">${groupCard('A')}${groupCard('B')}</div>
-    <p class="foot">Resultados leídos a mano de las planillas CAVA (20 hojas del PDF). Verifica los marcadores antes de publicarlos; puedes corregirlos en la pestaña Resultados y los cambios se guardan solo en este navegador.</p>`;
+    <p class="foot">Resultados tomados de las planillas CAVA. Los marcadores los actualiza el organizador del torneo.</p>`;
 }
 function bracketTeams() { const A = C.rk.A.rows, B = C.rk.B.rows; return { A1: A[0].id, A2: A[1].id, B1: B[0].id, B2: B[1].id }; }
 
@@ -579,7 +599,7 @@ function matchCard(m) {
   const invalid = r && !r.wo ? r.sets.map((s, i) => !setValid(i, s[0], s[1])) : [];
   const sets = r && !r.sets.length ? '<span class="mut">Sin sets jugados</span>' : r ? r.sets.map((s, i) => `<span class="setp ${invalid[i] ? 'bad' : ''}" ${invalid[i] ? 'title="Marcador atípico: los sets 1 y 2 van a 25 y el 3.º a 15, con diferencia de 2"' : ''}>${s[0]}–${s[1]}</span>`).join('') : '<span class="mut">Sin marcador</span>';
   const note = [m.note && !r ? m.note : '', m.note && r && r.wo ? m.note : '', m.protest || ''].filter(Boolean).map(x => `<div class="mc-note">${x}</div>`).join('');
-  const ed = ui.editing === m.id ? editor(m) : '';
+  const ed = admin && ui.editing === m.id ? editor(m) : '';
   return `<article class="card mc g${m.g} ${r ? '' : 'pend'}" id="m${m.id}">
     <div class="mc-meta"><span class="num"><b>${m.time || 'Hora por definir'}</b></span>${badges.join('')}</div>
     <div class="mc-main">
@@ -589,7 +609,7 @@ function matchCard(m) {
     </div>
     <div class="mc-sets num">${sets}</div>${note}
     <div class="mc-foot"><span class="mut">${r && r.wo === 'both' ? 'Ninguno se presentó: 0 puntos para ambos' : r && r.wo ? 'Marcador reglamentario 25–0 por W.O.' : ''}</span>
-      <span class="row"><button class="btn sm" data-edit="${m.id}">${r ? 'Editar' : 'Cargar resultado'}</button>${edited ? `<button class="btn sm" data-reset="${m.id}">Volver al original</button>` : ''}</span></div>${ed}</article>`;
+      ${admin ? `<span class="row"><button class="btn sm" data-edit="${m.id}">${r ? 'Editar' : 'Cargar resultado'}</button>${edited ? `<button class="btn sm" data-reset="${m.id}">Volver al original</button>` : ''}</span>` : ''}</div>${ed}</article>`;
 }
 function editor(m) {
   const cur = state.ov[m.id] !== undefined ? state.ov[m.id] : {};
@@ -631,13 +651,13 @@ function renderResultados() {
   $('#p-resultados').innerHTML = `<div class="filters">
     <div class="seg" role="group" aria-label="Grupo">${[['T', 'Todos'], ['A', 'Grupo A'], ['B', 'Grupo B']].map(([k, l]) => `<button data-g="${k}" aria-pressed="${ui.g === k}">${l}</button>`).join('')}</div>
     <label class="row"><span class="mut">Equipo</span><select class="sel" id="teamSel"><option value="">Todos</option>${opts}</select></label>
-    ${anyEdit ? '<button class="btn sm" data-resetall="1">Restablecer todos los marcadores</button>' : ''}</div>
+    ${admin && anyEdit ? '<button class="btn sm" data-resetall="1">Restablecer todos los marcadores</button>' : ''}</div>
     <div class="dates" role="group" aria-label="Fecha">${chips}</div>${days}`;
-  if (ui.editing) previewEditor(ui.editing);
+  if (admin && ui.editing) previewEditor(ui.editing);
 }
 
 /* ---------- Desempates ---------- */
-function stepper(id, k) { const v = (state.fp[id] && state.fp[id][k]) || 0; return `<span class="stp"><button data-fp="${id}|${k}|-1" aria-label="Quitar">−</button><output class="num">${v}</output><button data-fp="${id}|${k}|1" aria-label="Sumar">+</button></span>`; }
+function stepper(id, k) { const v = (state.fp[id] && state.fp[id][k]) || 0; if (!admin) return `<span class="num">${v}</span>`; return `<span class="stp"><button data-fp="${id}|${k}|-1" aria-label="Quitar">−</button><output class="num">${v}</output><button data-fp="${id}|${k}|1" aria-label="Sumar">+</button></span>`; }
 function clusterBlock(g, c) {
   const S = C.stats.S, pair = c.pair;
   const cols = [['wins', 'Ganados', s => s.pg], ['fp', 'Juego limpio', s => s.fpts], ['setq', 'Coc. sets', s => fq(s.setq)], ['ptsq', 'Coc. puntos', s => fq(s.ptsq)]];
@@ -647,9 +667,9 @@ function clusterBlock(g, c) {
   const body = c.ids.map(id => { const s = S[id]; return `<tr><td>${tm(id)}</td><td class="num">${C.rk[g].rows.find(r => r.id === id).pos}.º</td>${cols.map(x => `<td class="num ${decIdx[id] === x[0] ? 'dec' : ''}">${x[2](s)}</td>`).join('')}</tr>`; }).join('');
   const un = c.unresolved.map(u => {
     const ord = state.draw[u.key];
-    return `<div class="tie" style="margin-top:8px"><b>Sorteo:</b> ${u.ids.map(i => TEAMS[i].s).join(', ')} quedaron iguales en todos los criterios. ${ord ? 'Orden sorteado registrado.' : 'Sin sorteo registrado.'} <button class="btn sm" data-draw="${u.key}">${ord ? 'Repetir sorteo' : 'Sortear'}</button></div>`;
+    return `<div class="tie" style="margin-top:8px"><b>Sorteo:</b> ${u.ids.map(i => TEAMS[i].s).join(', ')} quedaron iguales en todos los criterios. ${ord ? 'Orden sorteado registrado.' : 'Sin sorteo registrado.'} ${admin ? `<button class="btn sm" data-draw="${u.key}">${ord ? 'Repetir sorteo' : 'Sortear'}</button>` : ''}</div>`;
   }).join('');
-  const dr = Object.keys(state.draw).filter(k => c.ids.slice().sort().join('-') === k || c.ids.every(i => k.split('-').includes(i))).map(k => `<button class="btn sm" data-undraw="${k}">Quitar sorteo</button>`).join(' ');
+  const dr = !admin ? '' : Object.keys(state.draw).filter(k => c.ids.slice().sort().join('-') === k || c.ids.every(i => k.split('-').includes(i))).map(k => `<button class="btn sm" data-undraw="${k}">Quitar sorteo</button>`).join(' ');
   const by = [...new Set(c.decisions.map(d => d.by).filter(Boolean))].map(k => CRIT[k]);
   return `<div class="cl"><h4>Empate a ${c.pts} puntos (${c.ids.length} equipos)</h4>
     <p class="mut" style="margin-bottom:6px">Se aplica la lista de ${pair ? '2 equipos' : '3 o más equipos'}. ${by.length ? 'Decide: <b>' + by.join(', ') + '</b>.' : ''}</p>
@@ -663,10 +683,10 @@ function renderDesempates() {
     <article class="card pad"><h3 style="font-size:24px">Entre 3 o más equipos (Art. 8-B)</h3><ol class="crit"><li>Mayor número de partidos ganados</li><li>Juego limpio</li><li>Cociente de sets</li><li>Cociente de puntos</li><li>Sorteo</li></ol><p class="mut" style="margin-top:10px;font-size:14px">Cociente de sets = sets ganados ÷ sets perdidos. Cociente de puntos = puntos a favor ÷ en contra. Un W.O. cuenta 2–0 y 50–0. Con 0 en contra el cociente es infinito (∞).</p></article></div>
     <div class="grid2">${blocks}</div>
     <article class="card pad" style="margin-top:16px"><h3 style="font-size:24px">Juego limpio (Art. 9)</h3>
-    <p class="mut" style="margin:4px 0 10px;max-width:80ch">Es el 2.º criterio de desempate y no se acumula a la siguiente fase. Menos puntos es mejor. Las planillas no traen tarjetas claras: aquí todo está en 0. Cuéntalas si las hubo y las tablas se recalculan.</p>
+    <p class="mut" style="margin:4px 0 10px;max-width:80ch">Es el 2.º criterio de desempate y no se acumula a la siguiente fase. Menos puntos es mejor.${admin ? ' Las planillas no traen tarjetas claras: cuéntalas si las hubo y las tablas se recalculan.' : ''}</p>
     <div class="tw"><table class="cmp"><thead><tr><th>Equipo</th><th>Amarilla (10)</th><th>Roja (20)</th><th>Expulsión (60)</th><th>Descalif. (80)</th><th>Agresión (90)</th><th>Total</th></tr></thead><tbody>${fpRows}</tbody></table></div></article>
     <article class="card pad" style="margin-top:16px"><h3 style="font-size:24px">Regla de W.O.</h3><p class="mut" style="margin:4px 0 10px;max-width:80ch">Dos partidos perdidos por W.O. eliminan al equipo (Art. 7, parágrafo 2). ${Object.values(C.stats.S).filter(t => t.wol >= 2).map(t => TEAMS[t.id].s + ' (' + t.wol + ')').join(' y ') || 'Ningún equipo'} ${Object.values(C.stats.S).filter(t => t.wol >= 2).length ? 'acumulan 2 o más hoy.' : 'tiene 2 hoy.'}</p>
-    <label class="row"><input type="checkbox" id="elimChk" ${state.elim ? 'checked' : ''}> <span>Aplicar eliminación: los equipos con 2 W.O. pasan al final de su grupo</span></label></article>`;
+    <label class="row"><input type="checkbox" id="elimChk" ${state.elim ? 'checked' : ''} ${admin ? '' : 'disabled'}> <span>Aplicar eliminación: los equipos con 2 W.O. pasan al final de su grupo</span></label></article>`;
 }
 
 /* ---------- Fase final ---------- */
@@ -677,7 +697,7 @@ function renderFinal() {
   const fa = s1.w, fb = s2.w, ta = s1.l, tb = s2.l;
   const fin = fa && fb ? winnerOf(finalSel.f, fa, fb) : { w: null }, ter = ta && tb ? winnerOf(finalSel.t, ta, tb) : { w: null };
   const prov = (g, id) => { const st = status(g, id)[0]; return st === 'good' ? '' : '<span class="chip warn">Provisional</span>'; };
-  const sel = (key, opts, dis) => `<select class="sel" data-fsel="${key}" ${dis ? 'disabled' : ''} aria-label="Resultado en sets"><option value="">Sin jugar</option>${opts.map(o => `<option value="${o}" ${finalSel[key] === o ? 'selected' : ''}>${o.replace('-', ' – ')} en sets</option>`).join('')}</select>`;
+  const sel = (key, opts, dis) => !admin ? `<span class="mut">${finalSel[key] ? 'Resultado: ' + finalSel[key].replace('-', ' – ') + ' en sets' : 'Sin jugar'}</span>` : `<select class="sel" data-fsel="${key}" ${dis ? 'disabled' : ''} aria-label="Resultado en sets"><option value="">Sin jugar</option>${opts.map(o => `<option value="${o}" ${finalSel[key] === o ? 'selected' : ''}>${o.replace('-', ' – ')} en sets</option>`).join('')}</select>`;
   const tie = (title, key, top, bot, res, opts, topSeed, botSeed, topG, botG) => {
     const row = (id, seed, g, isW, isL, sc) => id ? `<div class="slot ${isW ? 'w' : ''} ${isL ? 'l' : ''}"><span class="seed">${seed}</span><span>${tm(id, true)} ${g ? prov(g, id) : ''}</span><span class="sc num">${sc ?? ''}</span></div>` : `<div class="slot l"><span class="seed">${seed}</span><span class="mut">Por definir</span><span></span></div>`;
     const has = top && bot;
@@ -688,7 +708,7 @@ function renderFinal() {
   };
   const semOpts = ['2-0', '2-1', '1-2', '0-2'], finOpts = ['3-0', '3-1', '3-2', '2-3', '1-3', '0-3'];
   const champ = fin.w ? `<div class="card champ"><div class="kick" style="color:var(--ink)">Campeón del voleibol</div><b>${TEAMS[fin.w].n}</b>${fin.l ? `<div class="mut">Subcampeón: ${TEAMS[fin.l].n}${ter.w ? ' · Tercer puesto: ' + TEAMS[ter.w].n : ''}</div>` : ''}</div>` : '';
-  $('#p-fase-final').innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><p class="mut" style="max-width:70ch">Los cruces salen solos de las tablas de posiciones. Registra el resultado en sets de cada partido y el ganador avanza. Las semifinales son al mejor de 3 sets; el tercer puesto y la final, al mejor de 5.</p><button class="btn sm" data-resetfinal="1">Reiniciar fase final</button></div>
+  $('#p-fase-final').innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:12px"><p class="mut" style="max-width:70ch">Los cruces salen solos de las tablas de posiciones. ${admin ? 'Registra el resultado en sets de cada partido y el ganador avanza.' : 'El ganador de cada partido avanza.'} Las semifinales son al mejor de 3 sets; el tercer puesto y la final, al mejor de 5.</p>${admin ? '<button class="btn sm" data-resetfinal="1">Reiniciar fase final</button>' : ''}</div>
     <div class="bracket"><div class="rd"><h3>Semifinales</h3>
       ${tie('Semifinal 1', 's1', t.A1, t.B2, s1, semOpts, '1.º A', '2.º B', 'A', 'B')}
       ${tie('Semifinal 2', 's2', t.B1, t.A2, s2, semOpts, '1.º B', '2.º A', 'B', 'A')}</div>
@@ -735,12 +755,55 @@ function setTab(t, push) {
   if (push) { try { history.replaceState(null, '', '#' + t); } catch (e) { location.hash = t; } }
   window.scrollTo({ top: 0 });
 }
-function renderAll() { C = compute(); renderProgress(); renderPosiciones(); renderResultados(); renderDesempates(); renderFinal(); renderReglamento(); }
+function renderAll() { C = compute(); renderProgress(); renderPosiciones(); renderResultados(); renderDesempates(); renderFinal(); renderReglamento(); renderAdmin(); }
+function renderAdmin() {
+  $('#adm').innerHTML = !cloud ? '' : admin
+    ? `<span class="mut">Administrador: ${esc(admin)}</span> <button class="btn sm" data-logout="1">Cerrar sesión</button>`
+    : '<button class="btn sm" data-login="1">Acceso administrador</button>';
+}
+function esc(t) { return String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'); }
+let noticeTimer;
+function notice(msg) { const el = $('#aviso'); el.textContent = msg; el.hidden = false; clearTimeout(noticeTimer); noticeTimer = setTimeout(() => { el.hidden = true; }, 8000); }
+function openLogin() {
+  $('#sheet').innerHTML = `<header><h3>Acceso administrador</h3><button class="btn sm" data-close="1">Cerrar</button></header>
+    <form class="login" id="loginForm"><label>Correo<input class="sel" type="email" name="email" autocomplete="username" required></label>
+    <label>Contraseña<input class="sel" type="password" name="password" autocomplete="current-password" required></label>
+    <p class="chip bad" id="loginErr" role="alert" hidden></p><button class="btn pri" type="submit">Entrar</button></form>`;
+  $('#modal').hidden = false; $('#loginForm').email.focus();
+}
+/* redibuja sin perder lo que el administrador está escribiendo en el editor */
+function renderKeepingEditor() {
+  const typed = [...document.querySelectorAll('[data-ed] input, [data-ed] select')].map(el => [el.id, el.value]);
+  renderAll();
+  typed.forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+  if (admin && ui.editing) previewEditor(ui.editing);
+}
+/* puente con cloud.js */
+window.VB = {
+  normalize,
+  setCloud(api) { cloud = api; renderAdmin(); },
+  onRemote(d) { applyData(d); cache(); renderKeepingEditor(); },
+  onAuth(email) { admin = email; if (!email) ui.editing = null; else if ($('#loginForm')) $('#modal').hidden = true; renderAll(); },
+  onError: notice
+};
+document.addEventListener('submit', e => {
+  if (e.target.id !== 'loginForm') return;
+  e.preventDefault();
+  const f = e.target, err = $('#loginErr'); err.hidden = true;
+  cloud.login(f.email.value.trim(), f.password.value).catch(x => {
+    console.warn(x.code || x);
+    err.textContent = x.code === 'auth/too-many-requests' ? 'Demasiados intentos. Espera unos minutos.'
+      : x.code === 'auth/network-request-failed' ? 'Sin conexión.' : 'Correo o contraseña incorrectos.';
+    err.hidden = false;
+  });
+});
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-tab],[data-go],[data-team],[data-g],[data-date],[data-edit],[data-save],[data-cancel],[data-reset],[data-resetall],[data-fp],[data-draw],[data-undraw],[data-resetfinal],[data-close]');
+  const t = e.target.closest('[data-tab],[data-go],[data-team],[data-g],[data-date],[data-edit],[data-save],[data-cancel],[data-reset],[data-resetall],[data-fp],[data-draw],[data-undraw],[data-resetfinal],[data-close],[data-login],[data-logout]');
   if (!t) { if (e.target.id === 'modal') $('#modal').hidden = true; return; }
   const d = t.dataset;
   if (d.tab) return setTab(d.tab, true);
+  if (d.login) return openLogin();
+  if (d.logout) return cloud.logout();
   if (d.go) { e.preventDefault(); return setTab(d.go, true); }
   if (d.close) { $('#modal').hidden = true; return; }
   if (d.team) return openTeam(d.team);
@@ -751,17 +814,19 @@ document.addEventListener('click', e => {
   if (d.save) {
     const id = +d.save, q = readEditor(id); if (q.err) { $('#e' + id + 'prev').textContent = q.err; return; }
     const m = q.m; const same = (q.wo || null) === (m.wo || null) && (q.wo || JSON.stringify(q.sets) === JSON.stringify(m.sets || []));
-    if (same) delete state.ov[id];
-    else if (q.wo) state.ov[id] = { wo: q.wo, sets: null };
-    else state.ov[id] = { sets: q.sets.length ? q.sets : null, wo: null };
-    ui.editing = null; save(); return renderAll();
+    ui.editing = null;
+    return edit(x => {
+      if (same) delete x.ov[id];
+      else if (q.wo) x.ov[id] = { wo: q.wo, sets: null };
+      else x.ov[id] = { sets: q.sets.length ? q.sets : null, wo: null };
+    });
   }
-  if (d.reset) { delete state.ov[+d.reset]; save(); return renderAll(); }
-  if (d.resetall) { state.ov = {}; save(); return renderAll(); }
-  if (d.fp) { const [id, k, dl] = d.fp.split('|'); const f = state.fp[id] = state.fp[id] || {}; f[k] = Math.max(0, (f[k] || 0) + +dl); save(); return renderAll(); }
-  if (d.draw) { const ids = d.draw.split('-'); for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[ids[i], ids[j]] = [ids[j], ids[i]]; } state.draw[d.draw] = ids; save(); return renderAll(); }
-  if (d.undraw) { delete state.draw[d.undraw]; save(); return renderAll(); }
-  if (d.resetfinal) { finalSel = { s1: '', s2: '', f: '', t: '' }; save(); return renderFinal(); }
+  if (d.reset) return edit(x => { delete x.ov[+d.reset]; });
+  if (d.resetall) return edit(x => { x.ov = {}; });
+  if (d.fp) { const [id, k, dl] = d.fp.split('|'); return edit(x => { const f = x.fp[id] = x.fp[id] || {}; f[k] = Math.max(0, (f[k] || 0) + +dl); }); }
+  if (d.draw) { const ids = d.draw.split('-'); for (let i = ids.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[ids[i], ids[j]] = [ids[j], ids[i]]; } return edit(x => { x.draw[d.draw] = ids; }); }
+  if (d.undraw) return edit(x => { delete x.draw[d.undraw]; });
+  if (d.resetfinal) return edit(x => { x.final = { s1: '', s2: '', f: '', t: '' }; });
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') $('#modal').hidden = true;
@@ -769,13 +834,17 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'teamSel') { ui.team = e.target.value; renderResultados(); }
-  else if (e.target.id === 'elimChk') { state.elim = e.target.checked; save(); renderAll(); }
-  else if (e.target.dataset && e.target.dataset.fsel) { finalSel[e.target.dataset.fsel] = e.target.value; if (e.target.dataset.fsel === 's1' || e.target.dataset.fsel === 's2') { finalSel.f = ''; finalSel.t = ''; } save(); renderFinal(); }
+  else if (e.target.id === 'elimChk') { const on = e.target.checked; edit(x => { x.elim = on; }); }
+  else if (e.target.dataset && e.target.dataset.fsel) {
+    const key = e.target.dataset.fsel, val = e.target.value;
+    edit(x => { x.final[key] = val; if (key === 's1' || key === 's2') { x.final.f = ''; x.final.t = ''; } });
+  }
 });
 document.addEventListener('input', e => { const ed = e.target.closest && e.target.closest('[data-ed]'); if (ed) previewEditor(+ed.dataset.ed); });
 window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['posiciones', 'resultados', 'desempates', 'fase-final', 'reglamento'].includes(h)) setTab(h, false); });
 load(); renderAll();
 { const h = location.hash.slice(1); setTab(['posiciones', 'resultados', 'desempates', 'fase-final', 'reglamento'].includes(h) ? h : 'posiciones', false); }
 </script>
+<script type="module" src="cloud.js"></script>
 </body>
 </html>
