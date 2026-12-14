@@ -34,3 +34,10 @@ Netlify publica solo cada vez que se sube a GitHub:
 
 Las reglas de la base de datos no se publican así: si cambia `firestore.rules`,
 pégalo en Firebase → Firestore → Reglas → Publicar.
+
+## Descalificaciones y comunicado
+
+- **Descalificar o rehabilitar un equipo:** como administrador, toca el equipo en
+  Posiciones y usa el botón del detalle. La fase final se reinicia.
+- **Comunicado oficial:** como administrador, arriba de la página. Se puede cargar
+  oculto y pulsar «Hacer visible» cuando salga. Admite PDF (hasta 900 KB) o imagen.

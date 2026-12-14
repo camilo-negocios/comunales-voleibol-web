@@ -112,6 +112,7 @@ button,select,input{font:inherit;color:inherit}
   </div>
 </nav>
 <main class="wrap">
+  <div id="com"></div>
   <section class="panel" id="p-posiciones"></section>
   <section class="panel" id="p-resultados" hidden></section>
   <section class="panel" id="p-desempates" hidden></section>
@@ -241,6 +242,14 @@ table.rt{border-collapse:collapse;width:100%;font-size:15px}
 .hl{display:grid;gap:8px;padding:0 16px 16px}
 .hl .it{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
 .hl .res{font:700 18px var(--display)}
+.st tr.dq td{background:var(--bad-soft);color:var(--bad)}
+.st tr.dq .mono-id,.tname.dqt .mono-id{background:var(--bad)}
+.tname.dqt,.tname.dqt small,.mc-t.dqt,.mc-t.dqt small,.sheet h3.dqt{color:var(--bad)}
+.chip.dq{background:var(--bad);color:var(--surface);text-transform:uppercase;font-size:11.5px;letter-spacing:.04em}
+.com{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:14px 16px;margin-bottom:16px;border-left:5px solid var(--bad)}
+.combody{display:grid;gap:12px;padding:16px;justify-items:start}
+.combody p{white-space:pre-wrap;overflow-wrap:anywhere}
+.combody img{max-width:100%;height:auto;border-radius:8px}
 .foot{margin-top:28px;font-size:13px;color:var(--muted);max-width:90ch}
 .adm{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end;font-size:13px}
 .login{display:grid;gap:12px;padding:16px}
@@ -303,7 +312,8 @@ const CRIT = {
 };
 const FP_PTS = { am: 10, ro: 20, ex: 60, de: 80, ag: 90 };
 
-function emptyState() { return { ov: {}, fp: {}, draw: {}, elim: false }; }
+/* Equipos descalificados: van al final de su grupo y conservan sus estadísticas */
+function emptyState() { return { ov: {}, fp: {}, draw: {}, elim: false, dq: { NSC: true } }; }
 
 function fpTotal(state, id) {
   const f = state.fp[id]; if (!f) return 0;
@@ -430,12 +440,14 @@ function rankIds(ids, S, R, state, startPos) {
 
 function rankGroup(g, state, stats) {
   const { S, R } = stats;
-  const live = [], dead = [];
-  GROUPS[g].forEach(id => (state.elim && S[id].wol >= 2 ? dead : live).push(id));
+  const live = [], dead = [], out = [];
+  GROUPS[g].forEach(id => (state.dq && state.dq[id] ? out : state.elim && S[id].wol >= 2 ? dead : live).push(id));
   const a = rankIds(live, S, R, state, 1);
   const b = rankIds(dead, S, R, state, live.length + 1);
   b.out.forEach(r => { r.elim = true; });
-  return { rows: a.out.concat(b.out), clusters: a.clusters.concat(b.clusters) };
+  const c = rankIds(out, S, R, state, live.length + dead.length + 1);
+  c.out.forEach(r => { r.dq = true; });
+  return { rows: a.out.concat(b.out, c.out), clusters: a.clusters.concat(b.clusters) };
 }
 
 /* Escenarios para partidos pendientes del grupo: posiciones mínima y máxima posibles */
@@ -485,13 +497,14 @@ let state = emptyState();
 let ui = { tab: 'posiciones', g: 'T', team: '', date: '', editing: null };
 let finalSel = { s1: '', s2: '', f: '', t: '' };
 let cloud = null, admin = null; // admin = correo de la sesión de administrador
+let com = null, comUrl = null; // comunicado oficial y enlace temporal a su archivo
 
 function normalize(d) {
   d = d || {};
-  return { ov: d.ov || {}, fp: d.fp || {}, draw: d.draw || {}, elim: !!d.elim, final: Object.assign({ s1: '', s2: '', f: '', t: '' }, d.final) };
+  return { ov: d.ov || {}, fp: d.fp || {}, draw: d.draw || {}, elim: !!d.elim, dq: d.dq || emptyState().dq, com: d.com || 0, final: Object.assign({ s1: '', s2: '', f: '', t: '' }, d.final) };
 }
-function applyData(d) { state.ov = d.ov; state.fp = d.fp; state.draw = d.draw; state.elim = d.elim; finalSel = d.final; }
-function currentData() { return { ov: state.ov, fp: state.fp, draw: state.draw, elim: state.elim, final: finalSel }; }
+function applyData(d) { state.ov = d.ov; state.fp = d.fp; state.draw = d.draw; state.elim = d.elim; state.dq = d.dq; state.com = d.com; finalSel = d.final; }
+function currentData() { return { ov: state.ov, fp: state.fp, draw: state.draw, elim: state.elim, dq: state.dq, com: state.com || 0, final: finalSel }; }
 /* copia de la última versión de la nube, para pintar de inmediato al volver a entrar */
 function load() { try { applyData(normalize(JSON.parse(localStorage.getItem(CACHE)))); } catch (e) {} }
 function cache() { try { localStorage.setItem(CACHE, JSON.stringify(currentData())); } catch (e) {} }
@@ -513,12 +526,13 @@ const MON = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct
 function dparts(d) { const [y, m, dd] = d.split('-').map(Number); const dt = new Date(y, m - 1, dd); return { dow: DOW[dt.getDay()], d: dd, mon: MON[m - 1] }; }
 const fq = x => x === Infinity ? '∞' : x.toFixed(2).replace('.', ',');
 const ordn = n => n + '.º';
-function tm(id, long) { const t = TEAMS[id]; return `<span class="tname g${t.g}"><span class="mono-id">${id}</span><span>${long ? t.n : t.s}</span></span>`; }
+function tm(id, long) { const t = TEAMS[id]; return `<span class="tname g${t.g} ${state.dq[id] ? 'dqt' : ''}"><span class="mono-id">${id}</span><span>${long ? t.n : t.s}</span></span>`; }
 
 function compute() { const stats = computeStats(state); const rk = { A: rankGroup('A', state, stats), B: rankGroup('B', state, stats) }; const pp = { A: possiblePositions('A', state), B: possiblePositions('B', state) }; return { stats, rk, pp }; }
 let C;
 
 function status(g, id) {
+  if (state.dq[id]) return ['dq', 'Descalificado'];
   const p = C.pp[g].pos[id]; if (!p) return ['mute', '—'];
   if (p.max <= 2) return ['good', 'Clasificado'];
   if (p.min > 2) return ['mute', 'Fuera de semis'];
@@ -547,9 +561,9 @@ function groupCard(g) {
   const rows = rk.rows.map(r => {
     const [cls, txt] = status(g, r.id);
     const wo = r.wol ? `<span class="chip ${r.wol >= 2 ? 'bad' : 'warn'}" title="Partidos perdidos por W.O.">${r.wol} W.O.</span>` : '<span class="mut">–</span>';
-    return `<tr class="${r.pos <= 2 && !r.elim ? 'q' : ''}" data-team="${r.id}" tabindex="0" aria-label="Ver detalle de ${TEAMS[r.id].n}">
+    return `<tr class="${r.dq ? 'dq' : r.pos <= 2 && !r.elim ? 'q' : ''}" data-team="${r.id}" tabindex="0" aria-label="Ver detalle de ${TEAMS[r.id].n}">
       <td class="pos">${r.posMin !== r.posMax ? r.posMin + '–' + r.posMax : r.pos}</td>
-      <td><div class="tname"><span class="mono-id">${r.id}</span><span>${TEAMS[r.id].n}</span></div></td>
+      <td><div class="tname"><span class="mono-id">${r.id}</span><span>${TEAMS[r.id].n}${r.dq ? '<br><span class="chip dq">Descalificado</span>' : ''}</span></div></td>
       <td class="num">${r.pj}</td><td class="num">${r.pg}</td><td class="num">${r.pp}</td>
       <td class="num pts">${r.pts}</td>
       <td class="num">${r.sg}–${r.sp}</td><td class="num">${fq(r.setq)}</td>
@@ -603,9 +617,9 @@ function matchCard(m) {
   return `<article class="card mc g${m.g} ${r ? '' : 'pend'}" id="m${m.id}">
     <div class="mc-meta"><span class="num"><b>${m.time || 'Hora por definir'}</b></span>${badges.join('')}</div>
     <div class="mc-main">
-      <div class="mc-t r ${w1 ? 'win' : ''}">${TEAMS[m.t1].s}<small>${r ? '+' + r.p1 + ' pts' : '&nbsp;'}</small></div>
+      <div class="mc-t r ${w1 ? 'win' : ''} ${state.dq[m.t1] ? 'dqt' : ''}">${TEAMS[m.t1].s}${state.dq[m.t1] ? '<small>Descalificado</small>' : ''}<small>${r ? '+' + r.p1 + ' pts' : '&nbsp;'}</small></div>
       <div class="score num">${r ? `<span class="${w1 ? '' : 'lo'}">${r.s1}</span><span class="lo">–</span><span class="${w2 ? '' : 'lo'}">${r.s2}</span>` : '<span class="lo">vs</span>'}</div>
-      <div class="mc-t ${w2 ? 'win' : ''}">${TEAMS[m.t2].s}<small>${r ? '+' + r.p2 + ' pts' : '&nbsp;'}</small></div>
+      <div class="mc-t ${w2 ? 'win' : ''} ${state.dq[m.t2] ? 'dqt' : ''}">${TEAMS[m.t2].s}${state.dq[m.t2] ? '<small>Descalificado</small>' : ''}<small>${r ? '+' + r.p2 + ' pts' : '&nbsp;'}</small></div>
     </div>
     <div class="mc-sets num">${sets}</div>${note}
     <div class="mc-foot"><span class="mut">${r && r.wo === 'both' ? 'Ninguno se presentó: 0 puntos para ambos' : r && r.wo ? 'Marcador reglamentario 25–0 por W.O.' : ''}</span>
@@ -741,7 +755,8 @@ function openTeam(id) {
   const s = C.stats.S[id], g = s.g, row = C.rk[g].rows.find(r => r.id === id);
   const items = s.played.map(p => { const m = MATCHES.find(x => x.id === p.id), r = C.stats.R[m.id], me = m.t1 === id ? 't1' : 't2'; const mine = me === 't1' ? r.s1 : r.s2, his = me === 't1' ? r.s2 : r.s1; return { m, r, p, mine, his, d: m.date + (m.time || '') }; }).sort((a, b) => a.d < b.d ? -1 : 1);
   const pend = MATCHES.filter(m => (m.t1 === id || m.t2 === id) && !C.stats.R[m.id]);
-  $('#sheet').innerHTML = `<header><h3>${TEAMS[id].n}</h3><button class="btn sm" data-close="1">Cerrar</button></header>
+  $('#sheet').innerHTML = `<header><h3 class="${state.dq[id] ? 'dqt' : ''}">${TEAMS[id].n}</h3><button class="btn sm" data-close="1">Cerrar</button></header>
+    ${state.dq[id] || admin ? `<div class="row" style="padding:12px 16px 0">${state.dq[id] ? '<span class="chip dq">Descalificado</span>' : ''}${admin ? `<button class="btn sm" data-dq="${id}">${state.dq[id] ? 'Quitar descalificación' : 'Descalificar equipo'}</button>` : ''}</div>` : ''}
     <div class="kv"><div><b>${row.pos}.º</b><span>Grupo ${g}</span></div><div><b class="num">${s.pts}</b><span>Puntos</span></div><div><b class="num">${s.pg}–${s.pp}</b><span>Ganados–perdidos</span></div><div><b class="num">${s.sg}–${s.sp}</b><span>Sets (${fq(s.setq)})</span></div><div><b class="num">${s.pf}–${s.pc}</b><span>Puntos (${fq(s.ptsq)})</span></div><div><b>${posRange(g, id)}</b><span>Posición posible</span></div></div>
     <div class="hl">${items.map(x => { const op = x.m.t1 === id ? x.m.t2 : x.m.t1; return `<div class="it"><span class="chip ${x.p.won ? 'good' : 'bad'}">${x.p.won ? 'Ganó' : 'Perdió'}</span><span>${TEAMS[op].s}<br><small class="mut">${dparts(x.m.date).d} ${dparts(x.m.date).mon} · ${x.r.wo ? 'W.O.' : setsText({ sets: x.r.sets.map(st => x.m.t1 === id ? st : [st[1], st[0]]) }).join(' · ')}</small></span><span class="res num">${x.mine}–${x.his} · +${x.p.pts}</span></div>`; }).join('')}
     ${pend.map(m => `<div class="it"><span class="chip warn">Pendiente</span><span>${TEAMS[m.t1 === id ? m.t2 : m.t1].s}</span><span class="res">–</span></div>`).join('')}</div>`;
@@ -755,7 +770,66 @@ function setTab(t, push) {
   if (push) { try { history.replaceState(null, '', '#' + t); } catch (e) { location.hash = t; } }
   window.scrollTo({ top: 0 });
 }
-function renderAll() { C = compute(); renderProgress(); renderPosiciones(); renderResultados(); renderDesempates(); renderFinal(); renderReglamento(); renderAdmin(); }
+function renderAll() { C = compute(); renderProgress(); renderPosiciones(); renderResultados(); renderDesempates(); renderFinal(); renderReglamento(); renderCom(); renderAdmin(); }
+function renderCom() {
+  const el = $('#com');
+  if (admin) {
+    el.innerHTML = `<div class="card com"><div><b>Comunicado oficial</b><div class="mut">${com ? esc(com.titulo) + ' · ' + (com.visible ? 'visible para el público' : 'oculto') : 'Todavía no se ha cargado'}</div></div>
+      <div class="row"><button class="btn sm" data-comedit="1">${com ? 'Editar' : 'Cargar'}</button>${com ? `<button class="btn sm" data-comview="1">Ver</button><button class="btn sm pri" data-comtoggle="1">${com.visible ? 'Ocultar' : 'Hacer visible'}</button>` : ''}</div></div>`;
+  } else {
+    el.innerHTML = com && com.visible ? `<div class="card com"><div><b>Comunicado oficial</b><div>${esc(com.titulo)}</div></div><button class="btn pri sm" data-comview="1">Ver comunicado</button></div>` : '';
+  }
+}
+function openCom() {
+  if (!com) return;
+  if (comUrl) URL.revokeObjectURL(comUrl);
+  const pdf = com.tipo === 'application/pdf';
+  comUrl = com.bytes ? URL.createObjectURL(new Blob([com.bytes], { type: pdf ? 'application/pdf' : 'image/jpeg' })) : null;
+  $('#sheet').innerHTML = `<header><h3>${esc(com.titulo)}</h3><button class="btn sm" data-close="1">Cerrar</button></header>
+    <div class="combody">${com.texto ? `<p>${esc(com.texto)}</p>` : ''}${!comUrl ? '' : pdf
+      ? `<a class="btn pri" href="${comUrl}" target="_blank" rel="noopener">Abrir PDF</a>`
+      : `<img src="${comUrl}" alt="Comunicado: ${esc(com.titulo)}">`}</div>`;
+  $('#modal').hidden = false; $('#sheet').querySelector('button').focus();
+}
+function openComForm() {
+  const c = com || {};
+  $('#sheet').innerHTML = `<header><h3>Comunicado oficial</h3><button class="btn sm" data-close="1">Cerrar</button></header>
+    <form class="login" id="comForm">
+    <label>Título<input class="sel" name="titulo" maxlength="120" required value="${esc(c.titulo || '')}"></label>
+    <label>Texto (opcional)<textarea class="sel" name="texto" rows="6" maxlength="5000">${esc(c.texto || '')}</textarea></label>
+    <label>Archivo: PDF (máximo 900 KB) o imagen<input type="file" name="archivo" accept="application/pdf,image/*"></label>
+    ${c.nombre ? `<div class="mut">Adjunto actual: ${esc(c.nombre)}</div><label class="row"><input type="checkbox" name="quitar"> Quitar el adjunto</label>` : ''}
+    <label class="row"><input type="checkbox" name="visible" ${c.visible ? 'checked' : ''}> Visible para el público</label>
+    <p class="chip bad" id="comErr" role="alert" hidden></p><button class="btn pri" type="submit">Guardar</button></form>`;
+  $('#modal').hidden = false;
+}
+const MAX_FILE = 900 * 1024;
+/* deja el archivo listo para guardar: las imágenes se reducen hasta que quepan */
+async function readFile(f) {
+  if (f.type === 'application/pdf') {
+    if (f.size > MAX_FILE) throw new Error('El PDF pesa más de 900 KB. Redúzcalo o súbalo como imagen.');
+    return { bytes: new Uint8Array(await f.arrayBuffer()), tipo: 'application/pdf', nombre: f.name.slice(0, 120) };
+  }
+  const img = await createImageBitmap(f).catch(() => { throw new Error('No se pudo leer esa imagen. Use JPG, PNG o PDF.'); });
+  const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+  const cv = document.createElement('canvas'); cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(img, 0, 0, cv.width, cv.height);
+  for (const q of [0.85, 0.7, 0.55, 0.4]) {
+    const b = await new Promise(r => cv.toBlob(r, 'image/jpeg', q));
+    if (b.size <= MAX_FILE) return { bytes: new Uint8Array(await b.arrayBuffer()), tipo: 'image/jpeg', nombre: f.name.slice(0, 120) };
+  }
+  throw new Error('La imagen es demasiado grande.');
+}
+const comError = e => e.code === 'permission-denied' ? 'Firebase rechazó el cambio: falta publicar las reglas nuevas.' : e.code ? 'No se pudo guardar. Revise la conexión e inténtelo de nuevo.' : e.message;
+async function sendCom(f) {
+  const err = $('#comErr'), btn = f.querySelector('[type=submit]'); err.hidden = true; btn.disabled = true;
+  try {
+    const file = f.archivo.files[0];
+    await cloud.saveCom({ titulo: f.titulo.value.trim(), texto: f.texto.value.trim(), visible: f.visible.checked, quitar: !!(f.quitar && f.quitar.checked), file: file ? await readFile(file) : null });
+    $('#modal').hidden = true;
+  } catch (e) { console.warn(e.code || e); err.textContent = comError(e); err.hidden = false; }
+  btn.disabled = false;
+}
 function renderAdmin() {
   $('#adm').innerHTML = !cloud ? '' : admin
     ? `<span class="mut">Administrador: ${esc(admin)}</span> <button class="btn sm" data-logout="1">Cerrar sesión</button>`
@@ -783,10 +857,12 @@ window.VB = {
   normalize,
   setCloud(api) { cloud = api; renderAdmin(); },
   onRemote(d) { applyData(d); cache(); renderKeepingEditor(); },
-  onAuth(email) { admin = email; if (!email) ui.editing = null; else if ($('#loginForm')) $('#modal').hidden = true; renderAll(); },
+  onAuth(email) { admin = email; if (!email) { ui.editing = null; if (com && !com.visible) com = null; } else if ($('#loginForm')) $('#modal').hidden = true; renderAll(); },
+  onCom(c) { com = c; renderCom(); },
   onError: notice
 };
 document.addEventListener('submit', e => {
+  if (e.target.id === 'comForm') { e.preventDefault(); sendCom(e.target); return; }
   if (e.target.id !== 'loginForm') return;
   e.preventDefault();
   const f = e.target, err = $('#loginErr'); err.hidden = true;
@@ -798,12 +874,21 @@ document.addEventListener('submit', e => {
   });
 });
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-tab],[data-go],[data-team],[data-g],[data-date],[data-edit],[data-save],[data-cancel],[data-reset],[data-resetall],[data-fp],[data-draw],[data-undraw],[data-resetfinal],[data-close],[data-login],[data-logout]');
+  const t = e.target.closest('[data-tab],[data-go],[data-team],[data-g],[data-date],[data-edit],[data-save],[data-cancel],[data-reset],[data-resetall],[data-fp],[data-draw],[data-undraw],[data-resetfinal],[data-close],[data-login],[data-logout],[data-dq],[data-comedit],[data-comview],[data-comtoggle]');
   if (!t) { if (e.target.id === 'modal') $('#modal').hidden = true; return; }
   const d = t.dataset;
   if (d.tab) return setTab(d.tab, true);
   if (d.login) return openLogin();
   if (d.logout) return cloud.logout();
+  if (d.comview) return openCom();
+  if (d.comedit) return openComForm();
+  if (d.comtoggle) return cloud.saveCom({ visible: !com.visible }).catch(x => notice(comError(x)));
+  if (d.dq) {
+    const id = d.dq, on = !state.dq[id];
+    if (!confirm(`¿${on ? 'Descalificar a' : 'Quitar la descalificación de'} ${TEAMS[id].n}? La fase final se reinicia.`)) return;
+    edit(x => { x.dq = Object.assign({}, x.dq, { [id]: on }); x.final = { s1: '', s2: '', f: '', t: '' }; });
+    return openTeam(id);
+  }
   if (d.go) { e.preventDefault(); return setTab(d.go, true); }
   if (d.close) { $('#modal').hidden = true; return; }
   if (d.team) return openTeam(d.team);

@@ -17,6 +17,22 @@ service cloud.firestore {
         && request.resource.data.updatedAt == request.time;
     }
 
+    // Comunicado oficial: el público solo lo lee cuando está visible
+    match /comunicados/actual {
+      allow get: if resource == null || resource.data.visible == true || esAdmin();
+      allow create, update: if esAdmin()
+        && request.resource.data.keys().hasOnly(['visible', 'titulo', 'texto', 'archivo', 'tipo', 'nombre', 'updatedAt'])
+        && request.resource.data.visible is bool
+        && request.resource.data.titulo is string
+        && request.resource.data.titulo.size() <= 120
+        && request.resource.data.texto is string
+        && request.resource.data.texto.size() <= 5000
+        && (!('archivo' in request.resource.data)
+          || (request.resource.data.archivo is bytes
+            && request.resource.data.archivo.size() <= 921600
+            && request.resource.data.tipo in ['application/pdf', 'image/jpeg']));
+    }
+
     // Lista de administradores: solo se crea desde la consola de Firebase
     match /admins/{uid} {
       allow get: if request.auth != null && request.auth.uid == uid;
